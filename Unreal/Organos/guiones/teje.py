@@ -1,12 +1,18 @@
 # Teje las cuerdas nuevas: tronco que nace en un dedo del papilar (o en el tabique),
 # se divide en ramas y cada rama termina en la valva. Conserva el area de seccion al ramificarse.
 # Los numeros vienen de receta.py, donde cada uno lleva su fuente.
-import numpy as np, json
+import numpy as np, json, os
 from separa import HOJAS,separa,L,r,c,vecinos
 from guia import dedos,malla,dentro,cerca
 from valvas import lee,graba
 import corta
-D='../malla/valvas/'
+LLENO=os.environ.get('CORAZON')=='lleno'            # CORAZON=lleno: teje en malla/lleno (los ejes y los dedos se reconocen siempre en el atlas)
+D='../malla/lleno/valvas/' if LLENO else '../malla/valvas/'
+if LLENO:
+    from infla import mueve
+    _z=np.load('../malla/lleno/flujo.npz');FLUJO=list(zip(_z['A'],_z['A2'],_z['Q']));corta.M=corta.M+'/lleno'
+    _dedos=dedos
+    def dedos(i): v,f,k=_dedos(i);p=D+'atlas_%d.obj'%i;return (*(lee(p) if os.path.exists(p) else (v,f)),k)
 e1=r;e2=np.cross(L,r)
 def normales(v,f):
     N=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]);n=np.zeros_like(v)
@@ -17,6 +23,7 @@ class Hoja:
     def __init__(o,i,orden):
         o.i=i;o.v,o.f=lee(D+'%d.obj'%i);o.n=normales(o.v,o.f)
         b=np.vstack([separa(i)['v'][x[2]] for x in separa(i)['raices']])
+        if LLENO: b=mueve(b,FLUJO)
         m=b.mean(0);_,_,W=np.linalg.svd(b-m,full_matrices=False);a=W[0];a=a*np.sign(a@orden)
         t=(o.v-m)@a;lo,hi=np.quantile(t,[.02,.98]);K=np.linspace(lo,hi,26);q=[]
         zb=(o.v@L)

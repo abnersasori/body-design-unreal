@@ -6,17 +6,17 @@
   "packages": [
     {
       "zip_name": "body-design-unreal-win64-app.zip",
-      "zip_bytes": 430181162,
-      "zip_sha256": "ca41f5caa2cf07b16f0e8922d032ae07864d5abe41621ef0aa1581cb7c9c1340",
+      "zip_bytes": 431086484,
+      "zip_sha256": "df0a67121315bf2e4b5c30eb57bf1f8c6a9014b640399f1010d8d2c085703a1e",
       "check_file": "Unreal/Salida_nueva/Windows/BodyDesign.exe",
       "check_size": 277504
     },
     {
       "zip_name": "body-design-unreal-project-content.zip",
-      "zip_bytes": 377045871,
-      "zip_sha256": "53c379fe9323f645474143fc67d3f582965931c482be6f1d8b624bcea5b3bd36",
-      "check_file": "Unreal/Content/Cuerpo3D.umap",
-      "check_size": 36725
+      "zip_bytes": 563064824,
+      "zip_sha256": "93e1e6cbd2a4382b07700478937322573ede76a229440f97ccfa288156596b91",
+      "check_file": "Unreal/Content/Visor/NivelAR.umap",
+      "check_size": 82253
     },
     {
       "zip_name": "body-design-complemento-hemodinamica.zip",

@@ -15,12 +15,12 @@ namespace Musculo
 // Este depósito tiene un solo dueño: estos kilos de músculo. Metabolismo.h lleva el del resto del cuerpo y aparta estos.
 struct FGasto
 {
-	double atp = 8.2, pcr = 26, glu = 85, lac = 1, pcr0 = 26, glu0 = 85, vGlu = 1.2, vOxi = .8, oxi = 0, sin = 0, gasta = 0, quemada = 0, oxS = 0, sale = 0;   // oxS: ATP pagado con lo de la sangre; sale: lactato que se va a la sangre
+	double atp = 8.2, pcr = 26, glu = 85, lac = 1, pcr0 = 26, glu0 = 85, vGlu = 1.2, vOxi = .8, oxi = 0, sin = 0, gasta = 0, quemada = 0, oxS = 0, sale = 0, calma = 0;   // calma: umbral de lactato, parte de la reserva que puede faltar sin que haga falta glucosa sin aire (0 = como siempre); oxS: ATP pagado con lo de la sangre; sale: lactato que se va a la sangre
 	double Paso(double dt, double pide, double act, double aire, double adr, double llega = 1)   // llega: cuánto combustible trae la sangre (0 a 1). Devuelve qué parte de lo pedido se pudo pagar
 	{
 		const double hay = Paga(); gasta = pide * hay;
 		const double x = std::max(0., 1 - pcr / pcr0), top = vOxi * x * std::max(0., std::min(1., aire)), fD = std::min(.75, std::max(0., x - .2)), oxD = top * fD * (glu > .1); oxS = top * (1 - fD) * llega; oxi = oxD + oxS;
-		sin = vGlu * act * (1 + .3 * adr) * std::min(1., 1.5 * std::max(0., 1 - pcr / pcr0)) * std::max(0., 1 - lac / 32) * (glu > .1);
+		sin = vGlu * act * (1 + .3 * adr) * std::min(1., 1.5 * std::max(0., 1 - pcr / pcr0 - calma) / (1 - calma)) * std::max(0., 1 - lac / 32) * (glu > .1);
 		sale = std::max(0., lac - 1) * .0012 * std::min(1., aire); glu -= dt * (oxD / 32 + sin / 3); quemada += dt * (oxD / 32 + sin / 3); lac += dt * (sin / 1.5 - sale);
 		atp += dt * (oxi + sin - gasta); const double q = pcr <= 0 && atp < 8.2 ? 0 : std::min(pcr, 8.2 - atp); atp += q; pcr = std::min(pcr0, pcr - q); return hay;
 	}
@@ -38,6 +38,7 @@ struct FMusculo
 	// Lo que cambia una lesión (Lesion.h); así, neutro. holg: cm que el tendón ha quedado largo (negativo: encogido). nervio: parte de la
 	// orden que llega. duele: N a partir de los que el dolor frena la orden; freno: cuánto la frena ahora.
 	double holg = 0, nervio = 1, duele = 1e12, freno = 0;
+	double precio = 1, alarga = 1;   // lo que cuesta tirar, y lo que cuesta mientras la fibra se estira frenando, en veces lo de siempre. Al caminar bajan (Camina.h)
 	double Az() { sem = sem * 1664525u + 1013904223u; return (sem >> 8) / 16777216.; }
 	double Gau() { double s = 0; for (int i = 0; i < 6; i++) s += Az(); return (s - 3) * 1.414; }
 	void Inicia(int n, double L, double estira, double Fmax, double masa, double lentas, unsigned s)
@@ -88,7 +89,7 @@ struct FMusculo
 				}
 				q.v = w * q.vmax; const double l1 = std::max(.45 * L0, std::min(1.6 * L0, q.lc - dt * q.v)); q.F = q.F0 * Ten((q.lc - l1) * rT); q.lc = l1; if (q.v > 0) W += dt * q.F * q.v * .01;
 			}
-			q.pide += dt * (.008 + q.caro * q.a * q.an * (.25 + .75 * fl) * (q.v > 0 ? 1 + .8 * q.v / q.vmax : 1)); q.aS += dt * q.a;
+			q.pide += dt * (.008 + precio * q.caro * q.a * q.an * (.25 + .75 * fl) * (q.v > 0 ? 1 + .8 * q.v / q.vmax : alarga)); q.aS += dt * q.a;
 			f0 += q.F; S += q.F0; a0 += q.F0 * q.a; l0 += q.F0 * q.lc;
 		}
 		F = f0; K = k0; act = a0 / S; lf = l0 * rL / S; if (tG < .0095) return;

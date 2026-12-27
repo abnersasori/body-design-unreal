@@ -86,6 +86,8 @@ def pinta():
                 ue('PrimitiveComponent.SetMaterial', self_=FAN[i], ElementIndex=0, Material=MGH[i])
         if MODO == 5 and TIR == 1:
             ue('PrimitiveComponent.SetMaterial', self_=SOL[i], ElementIndex=0, Material=MCU[i])
+        elif MODO == 5 and TIR == 2:
+            ue('PrimitiveComponent.SetMaterial', self_=SOL[i], ElementIndex=0, Material=MCA[i])
         elif n1 == SN[i]:
             ue('PrimitiveComponent.SetMaterial', self_=SOL[i], ElementIndex=0, Material=MO[i])
         else:
@@ -189,7 +191,7 @@ def tic(d_DeltaSeconds):
         DY = MY2 - MY
         MX = MX2
         MY = MY2
-        SOBRE = MX < PW or (SEL >= 0 and MX < PW + 410.0 * U and MY > 88.0 * U and MY < 134.0 * U)
+        SOBRE = MX < PW or (SEL >= 0 and MX < PW + 410.0 * U and MY > 88.0 * U and MY < 134.0 * U) or (MODO == 5 and MX > AN - 380.0 * U and MX < AN - 14.0 * U and MY > 14.0 * U and MY < 704.0 * U)
         if (AB1 or AB2) and BOT == 0:
             DX = 0.0
             DY = 0.0
@@ -218,7 +220,7 @@ def tic(d_DeltaSeconds):
 def camara():
     KS = min(1.0, DT * 9.0)
     if MODO == 5 and TIR != ue('Circulacion.Lejos', 'int', self_=SA):
-        TIR = 1 - TIR
+        TIR = ue('Circulacion.Lejos', 'int', self_=SA)
         pinta()
     YA = YA + (YG - YA) * KS
     PI = PI + (PG - PI) * KS
@@ -552,7 +554,7 @@ def cuerpo():
         ue('Circulacion.PonBrazo', self_=SA, Hombro=HOMB, Codo=CODO, Peso=PESO)
     transp(610.0)
     P3 = vec(AN - 380.0 * U, 0.0, 0.0)
-    caja(P3.x, 14.0 * U, 366.0 * U, 560.0 * U, C_FON)
+    caja(P3.x, 14.0 * U, 366.0 * U, 690.0 * U, C_FON)
     titulo('Lesión y recuperación', P3.x + 16.0 * U, 24.0 * U, 20.0, C_TIN)
     texto(ue('Circulacion.Dato', 'str', self_=SA, Cual=84), P3.x + 16.0 * U, 60.0 * U, 15.0, C_TIN)
     texto(ue('Circulacion.Dato', 'str', self_=SA, Cual=85), P3.x + 16.0 * U, 82.0 * U, 14.0, C_SUA)
@@ -578,7 +580,17 @@ def cuerpo():
     boton('Tanda', 174.0 * U, 752.0 * U, 86.0 * U, 0)
     if PUL:
         ue('Circulacion.HazTanda', self_=SA)
-    texto('Un tratamiento equivocado empeora los números.', P3.x + 16.0 * U, 240.0 * U, 13.0, C_SUA)
+    texto('Un tratamiento equivocado empeora los números.', P3.x + 16.0 * U, 236.0 * U, 13.0, C_SUA)
+    titulo('Caminar', P3.x + 16.0 * U, 272.0 * U, 20.0, C_TIN)
+    MAR = ue('Circulacion.QueMarcha', 'int', self_=SA)
+    for z in range(0, 4):
+        boton(PAS[z], P3.x + (16.0 + (z % 2) * 170.0) * U, (308.0 + (z // 2) * 46.0) * U, 162.0 * U, 1 if MAR == z else 0)
+        if PUL:
+            ue('Circulacion.PonMarcha', self_=SA, Cual=z)
+    for z in range(0, 4):
+        texto(ue('Circulacion.Dato', 'str', self_=SA, Cual=89 + z), P3.x + 16.0 * U, (408.0 + z * 21.0) * U, 14.0, C_TIN)
+    ue('Circulacion.Curvas', self_=SA, Hud=ue('|Self', 'yo', 'self'), Letra=FUE, EscLetra=U, X=P3.x + 16.0 * U, Y=502.0 * U, W=334.0 * U, H=170.0 * U, Tipo=5)
+    texto('Fuerza de cada músculo. Naranja: más fuerza.', P3.x + 16.0 * U, 678.0 * U, 13.0, C_SUA)
 
 def bomba(b_x):
     P2 = vec(b_x, 0.0, 0.0)

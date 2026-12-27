@@ -93,9 +93,15 @@ void ACirculacion::Adelanta(double s) { while (Listo && s > 0) { const double d 
 void ACirculacion::IniciaCuerpo()
 {
 	Pn = Esqueleto::FPiernas(); Po = Esqueleto::FPostura(); Br = Esqueleto::FBrazo(); Ma = Esqueleto::FMando();
-	Pn.Inicia(); Br.Inicia(); Pn.Coloca(Po.rodilla, 0, Po.avance); Pn.sujeto = true;
-	for (int k = 0; k < 600; k++) { Po.Paso(.001, Pn); Pn.Paso(.001); }   // los músculos cogen tono antes de soltarlo
-	Pn.sujeto = false; Le.Aplica(Pn);
+	Br.Inicia(); hayPt = false;
+	if (Marcha) Red_.Inicia(Pn, Camina::Aprendido[Marcha == 3 ? 1 : 0], Marcha == 1 ? 1. : .8, Marcha == 1 ? 0. : .2, 7777u + 31337u * Intento++);   // arranca ya en marcha
+	else
+	{
+		Pn.Inicia(); Pn.Coloca(Po.rodilla, 0, Po.avance); Pn.sujeto = true;
+		for (int k = 0; k < 600; k++) { Po.Paso(.001, Pn); Pn.Paso(.001); }   // los músculos cogen tono antes de soltarlo
+		Pn.sujeto = false;
+	}
+	Le.Aplica(Pn);
 	Lb = Combustible::FLista(); for (int s = 0; s < 2; s++) for (int k = 0; k < Esqueleto::NM; k++) Lb.push_back({ &Pn.m[s][k], 1. });
 	for (int k = 0; k < Esqueleto::NB; k++) Lb.push_back({ &Br.m[k], 2. });   // se resuelve un brazo y el otro hace lo mismo
 	Cb.Inicia(Lb); hayC = true; restoC = 0;
@@ -105,7 +111,7 @@ void ACirculacion::Cuerpo(double d)
 	if (Modo != 5) return; if (!hayC) IniciaCuerpo();
 	auto Riega = [this](int k) { return Sano[k] > 0 ? FMath::Clamp(Flujo[k] / Sano[k], 0., 5.) : 1.; };
 	const double qp = Riega(4); Pn.aire = Br.aire = FMath::Clamp(qp, 0., 1.); Pn.adr = Br.adr = Ci.adr;
-	restoC += d; while (restoC >= .001) { restoC -= .001; Po.Paso(.001, Pn); Pn.Paso(.001); Ma.Paso(.001, Br); Br.Paso(.001); }
+	restoC += d; while (restoC >= .001) { restoC -= .001; if (Marcha) { Red_.Paso(Pn); if (!Pn.caido) CaeT = Red_.t; } else { Po.Paso(.001, Pn); Pn.Paso(.001); } Ma.Paso(.001, Br); Br.Paso(.001); }
 	if (empujaT > 0) { empujaT -= d; if (empujaT <= 0) Pn.empuje = 0; }
 	Cb.Paso(d, Lb, Riega(3), qp, Ci.adr);
 }
@@ -120,8 +126,10 @@ void ACirculacion::PasanDias(double D) { if (!hayC) IniciaCuerpo(); Le.AvanzaDia
 void ACirculacion::HazTanda() { Le.HazTanda(); Le.Aplica(Pn); }
 // Lo ponen de pie otra vez, sujeto, y lo sueltan: si con esa lesión no puede sostenerse, se cae él solo
 void ACirculacion::Levanta() { const Esqueleto::FPostura A = Po; const Esqueleto::FMando B = Ma; const double c = Br.carga; const bool ya = hayC; IniciaCuerpo(); if (ya) { Po.rodilla = A.rodilla; Po.tronco = A.tronco; Ma.meta[0] = B.meta[0]; Ma.meta[1] = B.meta[1]; Br.carga = c; } empujaT = 0; }
+void ACirculacion::PonMarcha(int32 C) { Marcha = FMath::Clamp(C, 0, 3); Levanta(); }
+int32 ACirculacion::QueMarcha() { return Marcha; }
 // 1 si el cuerpo ya se apartó de donde está en el atlas: entonces hacen falta los materiales de cajas grandes, que cuestan el doble
-int32 ACirculacion::Lejos() { return Lejos_ ? 1 : 0; }
+int32 ACirculacion::Lejos() { return !Lejos_ ? 0 : Marcha && !Pn.caido && Pn.q[1] > .8 && FMath::Abs(Pn.q[2]) < .4 ? 2 : 1; }   // 2: caminando, cajas de 75 cm
 FVector ACirculacion::Sigue() { return Modo == 5 ? Centro : FVector::ZeroVector; }
 // Los ángulos de la física doblan el dibujo. Las piernas del atlas no miden lo mismo que las del modelo (42 y 40 cm contra 46 y 46), así que
 // la altura no se copia: se baja el dibujo hasta que toca el suelo lo mismo que toca el modelo.
@@ -134,18 +142,31 @@ void ACirculacion::SubePose()
 		for (int32 i = 0; i < 10; i++) for (const TCHAR* p : { TEXT("s"), TEXT("g") }) { UGameplayStatics::GetAllActorsWithTag(this, FName(*(FString(p) + FString::FromInt(i))), L); for (AActor* a : L) if (UStaticMeshComponent* c = Cast<UStaticMeshComponent>(a->GetRootComponent())) c->SetBoundsScale(on ? 6 : 1); }   /* tumbado se sale de la caja en la que el motor lo busca */
 	}
 	auto V = [this](const TCHAR* n, double a, double b, double c, double d) { UKismetMaterialLibrary::SetVectorParameterValue(this, Colec, n, FLinearColor(a, b, c, d)); };
-	if (!on) { Centro = FVector::ZeroVector; V(TEXT("PoseA"), 0, 0, 0, 0); return; }
+	if (!on) { hayAn = false; Centro = FVector::ZeroVector; V(TEXT("PoseA"), 0, 0, 0, 0); V(TEXT("AntesA"), 0, 0, 0, 0); for (const TCHAR* n : { TEXT("FuerA"), TEXT("FuerB"), TEXT("FuerC"), TEXT("FuerD") }) V(n, 0, 0, 0, 0); return; }
 	using Esqueleto::FV; using Esqueleto::Gira; const FV H{ -2.1, 3.1 }, K{ -3.4, -39.2 }, A{ -2, -79.2 }; const double* q = Pn.q; double lo = 1e9, su = 1e9;
-	auto Bola = [&](FV p, double r) { lo = FMath::Min(lo, p.y - r); };
+	auto Bola = [&](FV p, double r) { lo = FMath::Min(lo, p.y - r); }; double pt[4] = {};
 	for (int s = 0; s < 2; s++)
 	{
 		const double m = q[3 + 3 * s], c = q[4 + 3 * s], f = q[5 + 3 * s]; const FV k = H + Gira(K - H, m), a = k + Gira(A - K, c); Bola(k + Gira({ 3, 0 }, m), 5.5); Bola(a + Gira(FV{ -8.5, -85.8 } - A, f), 0); Bola(a + Gira(FV{ 13.5, -85.8 } - A, f), 0);
+		pt[2 * s] = (a + Gira(FV{ -8.5, -85.8 } - A, f)).x; pt[2 * s + 1] = (a + Gira(FV{ 13.5, -85.8 } - A, f)).x;
 		su = FMath::Min(su, Pn.Rodilla(s).y - .05); for (int j = 0; j < 2; j++) su = FMath::Min(su, (Pn.Tobillo(s) + Gira(Esqueleto::FPiernas::Apoyo(j), f)).y);
 	}
 	Bola(H + Gira(FV{ -2.5, 2 } - H, q[2]), 11.5); Bola(H + Gira(FV{ -1, 48 } - H, q[2]), 12.5); Bola(H + Gira(FV{ -1, 76 } - H, q[2]), 10.5); const double y = q[1]; su = FMath::Min(su, FMath::Min3(y - .1, y + Gira({ 0, .47 }, q[2]).y - .11, y + Gira({ .03, .73 }, q[2]).y - .1));
-	const double dx = q[0] * 92, dz = -85.8 - lo + 100 * FMath::Max(0., su);
-	if (!Lejos_ && (Pn.caido || FMath::Abs(dx) > 12 || FMath::Abs(dz) > 12 || FMath::Abs(q[2]) > .2)) Lejos_ = true; if (Lejos_ && !Pn.caido && FMath::Abs(dx) < 6 && FMath::Abs(dz) < 6 && FMath::Abs(q[2]) < .1) Lejos_ = false;
-	V(TEXT("PoseA"), dx, dz, q[2], 1); V(TEXT("PoseB"), q[3], q[4], q[5], 0); V(TEXT("PoseC"), q[6], q[7], q[8], 0);
+	// Al caminar, el cuerpo se queda en el sitio y corre el suelo, como en una cinta: así la luz y la cámara no se quedan atrás.
+	// El suelo corre lo que corre el pie que carga en el dibujo, que tiene las piernas algo más cortas; si no, patinaría.
+	double corre = 0;
+	if (Marcha)
+	{
+		double w = 0, r = 0; for (int s = 0; s < 2; s++) for (int j = 0; j < 2; j++) { const double n = Pn.suelo[s][j].y; w += n; r -= n * (pt[2 * s + j] - PtA[2 * s + j]); }
+		if (hayPt) corre = w > 20 && !Pn.caido ? r / w : (q[0] - qAntes) * 92; Avance = FMath::Fmod(Avance + corre, 25.); for (int k = 0; k < 4; k++) PtA[k] = pt[k]; qAntes = q[0]; hayPt = true;
+	}
+	const double dx = Marcha ? 0 : q[0] * 92, dz = -85.8 - lo + 100 * FMath::Max(0., su);
+	if (!Lejos_ && (Marcha || Pn.caido || FMath::Abs(dx) > 12 || FMath::Abs(dz) > 12 || FMath::Abs(q[2]) > .2)) Lejos_ = true; if (Lejos_ && !Marcha && !Pn.caido && FMath::Abs(dx) < 6 && FMath::Abs(dz) < 6 && FMath::Abs(q[2]) < .1) Lejos_ = false;
+	const FLinearColor Po3[3] = { FLinearColor(dx, dz, q[2], 1), FLinearColor(q[3], q[4], q[5], Avance), FLinearColor(q[6], q[7], q[8], 0) }; if (!hayAn) { for (int k = 0; k < 3; k++) PoAn[k] = Po3[k]; hayAn = true; }
+	PoAn[1].A = Avance - corre;   // la cuadrícula se repite cada 25 cm: el salto de vuelta no es movimiento
+	const TCHAR* NA[3] = { TEXT("PoseA"), TEXT("PoseB"), TEXT("PoseC") }, * NB[3] = { TEXT("AntesA"), TEXT("AntesB"), TEXT("AntesC") }; for (int k = 0; k < 3; k++) { UKismetMaterialLibrary::SetVectorParameterValue(this, Colec, NA[k], Po3[k]); UKismetMaterialLibrary::SetVectorParameterValue(this, Colec, NB[k], PoAn[k]); PoAn[k] = Po3[k]; }
+	// La fuerza de cada músculo, de 0 a 1, para encenderlo: izquierda (A, B) y derecha (C, D)
+	const TCHAR* Fz[4] = { TEXT("FuerA"), TEXT("FuerB"), TEXT("FuerC"), TEXT("FuerD") }; for (int k = 0; k < 4; k++) { auto G = [&](int m) { return FMath::Clamp(Pn.F[k / 2][k % 2 * 4 + m] / Esqueleto::Tab[k % 2 * 4 + m].F, 0., 1.); }; V(Fz[k], G(0), G(1), G(2), G(3)); }
 	const FV g = Gira({ 0, 14 }, q[2]); Centro = FVector(0, dx + g.x, FMath::Max(-45., dz + g.y - 14));
 }
 FString ACirculacion::TextoLesion(int32 C)
@@ -315,6 +336,15 @@ FString ACirculacion::Dato(int32 c)
 	case 69: return TEXT("Adrenalina: ") + Num(Ci.adr * 100) + TEXT(" % del tope");
 	case 70: return TEXT("Sangre a las piernas: ") + Num(Flujo[4]) + TEXT(" ml/min");
 	default: return Num(Pi.ritmo * 60) + TEXT(" subidas por minuto"); } }
+	if (c >= 89 && c <= 93)
+	{
+		if (!hayC) IniciaCuerpo(); const bool ca = Pn.caido;
+		if (c == 89) return Marcha == 0 ? TEXT("Elige un paso para verlo caminar.") : ca ? FString::Printf(TEXT("Se cayó a los %.0f segundos. Toca el botón otra vez."), CaeT) : FString::Printf(TEXT("Lleva %.0f segundos caminando"), Red_.t);
+		if (c == 90) return Marcha == 0 ? FString() : Marcha == 1 ? TEXT("Llega toda la señal a las dos piernas.") : Marcha == 2 ? TEXT("Izquierda: 80 % de señal, sin control fino.") : TEXT("Mismo daño, pero la red volvió a aprender.");
+		if (Marcha == 0 || ca || c == 93) return FString();
+		const int s = c - 91, f = Camina::FPaseo::Fase(Pn, s); const TCHAR* Q[5] = { TEXT("pisa y frena la caída"), TEXT("aguanta el cuerpo sola"), TEXT("empuja hacia delante"), TEXT("se despega y dobla la rodilla"), TEXT("va delante, a buscar el suelo") };
+		return FString(s ? TEXT("Derecha: ") : TEXT("Izquierda: ")) + Q[f];
+	}
 	if (c >= 72 && c <= 88) { using namespace Esqueleto; if (!hayC) IniciaCuerpo(); const double g = 57.3; switch (c) {
 	case 72: return TEXT("Cadera ") + Num(Pn.Ang(0, CADERA) * g) + TEXT("\u00b0, rodilla ") + Num(Pn.Ang(0, RODILLA) * g) + TEXT("\u00b0, tobillo ") + Num(Pn.Ang(0, TOBILLO) * g) + TEXT("\u00b0");
 	case 73: return TEXT("Glúteo ") + Num(Pn.F[0][GLU]) + TEXT(" N, isquios ") + Num(Pn.F[0][HAM]) + TEXT(" N");
@@ -328,7 +358,7 @@ FString ACirculacion::Dato(int32 c)
 	case 81: return TEXT("Bíceps ") + Num(Br.F[BIC]) + TEXT(" N, braquial ") + Num(Br.F[BRA]) + TEXT(" N");
 	case 82: return TEXT("Tríceps ") + Num(Br.F[TRI]) + TEXT(" N, deltoides ") + Num(Br.F[DEA]) + TEXT(" N");
 	case 83: return TEXT("Contacto: codo ") + Num(Br.codo.Mod()) + TEXT(" N, hombro ") + Num(Br.hombro.Mod()) + TEXT(" N");
-	case 88: return Pn.caido ? TEXT("Se cayó: la pierna no lo sostuvo") : TEXT("De pie por sus propias fuerzas");
+	case 88: return Marcha && !Pn.caido ? TEXT("Camina: la red manda los músculos") : Pn.caido ? TEXT("Se cayó: la pierna no lo sostuvo") : TEXT("De pie por sus propias fuerzas");
 	case 84: return FString(UTF8_TO_TCHAR(Lesion::NomLesion[Le.les]));
 	case 85: return Le.les == Lesion::NINGUNA ? TEXT("Sin tratamiento") : FString(UTF8_TO_TCHAR(Lesion::NomTrat[Le.tra])) + TEXT(", día ") + Num(Le.dia);
 	case 86: return TEXT("Tejido: resiste ") + Num(Le.I * 100) + TEXT(" %, rigidez ") + Num(Le.K * 100) + TEXT(" %, grosor ") + Num(Le.M * 100) + TEXT(" %");
@@ -369,6 +399,13 @@ void ACirculacion::Curvas(AHUD* H, UFont* F, double e, double x, double y, doubl
 void ACirculacion::CurvasMusculo(AHUD* H, UFont* F, double e, double x, double y, double w, double h, int32 Tipo)
 {
 	const FLinearColor col[3] = { FLinearColor::FromSRGBColor(FColor(232, 72, 84)), FLinearColor::FromSRGBColor(FColor(240, 160, 40)), FLinearColor::FromSRGBColor(FColor(80, 160, 240)) }, gris(.5f, .38f, .41f);
+	if (Tipo == 5)   // fuerza de los 8 músculos de cada pierna, en % de su tope: izquierda a la izquierda, derecha a la derecha
+	{
+		if (!hayC) return; const TCHAR* N[8] = { TEXT("Glúteo"), TEXT("Psoas"), TEXT("Recto"), TEXT("Isquios"), TEXT("Vastos"), TEXT("Gemelo"), TEXT("Sóleo"), TEXT("Tibial") }; const double c0 = 62 * e, bw = (w - c0 - 10 * e) / 2, fh = h / 9;
+		for (int s = 0; s < 2; s++) H->DrawText(s ? TEXT("Derecha") : TEXT("Izquierda"), gris * 1.4f, x + c0 + s * (bw + 10 * e), y, F, .8 * e);
+		for (int k = 0; k < 8; k++) { const double yy = y + (k + 1) * fh; H->DrawText(N[k], FLinearColor(.75f, .66f, .68f), x, yy + 1 * e, F, .85 * e); for (int s = 0; s < 2; s++) { const double v = FMath::Clamp(Pn.F[s][k] / Esqueleto::Tab[k].F, 0., 1.), xx = x + c0 + s * (bw + 10 * e); H->DrawRect(FLinearColor(.05f, .035f, .04f), xx, yy + 4 * e, bw, fh - 9 * e); H->DrawRect(FMath::Lerp(FLinearColor(.30f, .05f, .03f), FLinearColor(1.f, .30f, .04f), (float)v), xx, yy + 4 * e, bw * v, fh - 9 * e); } }
+		return;
+	}
 	const int NB = Musculo::FPierna::NB; auto De = [](int k) { return k < 60 ? 0 : k < 120 ? 1 : 2; }; if (Pi.disp.size() == 0) return;
 	if (Tipo == 3) { const double cw = w / NB, ch = h / 75; for (int k = 0; k < 75; k++) for (int b = 0; b < NB; b++) if (Pi.disp[((Pi.id + 1 + b) % NB) * 150 + k * 2]) H->DrawRect(col[De(k * 2)], x + b * cw, y + h - (k + 1) * ch, FMath::Max(1., cw * .8), FMath::Max(1., ch * .8)); return; }
 	const int nf = 24; for (int k = 0; k < nf; k++)

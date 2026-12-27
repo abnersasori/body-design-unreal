@@ -5,7 +5,7 @@ from mallas import mide
 J={n:json.load(open(D+'cuerdas_%s.json'%n)) for n in ('mitral','tricuspide') if len(sys.argv)<2 or n==sys.argv[1]}
 VAL={'mitral':(1937,1947),'tricuspide':(1938,1948,1951)}
 CAV={'mitral':corta.obj('cavidad_vi'),'tricuspide':corta.obj('cavidad_vd')};MUS=corta.obj('pared_ventriculo')
-pm=lee(D+'papilar_pm.obj');PAPS={'mitral':[malla(376),pm],'tricuspide':[malla(k) for k in (375,377,378)]}
+pm=lee(D+'papilar_pm.obj');PAPS={'mitral':[lee(D+'atlas_376.obj'),pm],'tricuspide':[lee(D+'atlas_%d.obj'%k) for k in (375,377,378)]}
 for n in ([sys.argv[1]] if len(sys.argv)>1 else VAL):
     H={i:lee(D+'%d.obj'%i) for i in VAL[n]};X=J[n];m=mide(*(lambda q:(q[0]/100,q[1]))(lee(D+'cuerdas_%s.obj'%n)));print('\n==',n,len(X),'cuerdas; malla abiertos',m['abiertos'],'tri',m['tri'])
     for i in H: P_=[p for x in X for p in x['puntas'] if p[0]==i];print('  ',HOJAS[i],'puntas',len(P_),{z:sum(p[1]==z for p in P_) for z in ('borde','rugosa','basal')})

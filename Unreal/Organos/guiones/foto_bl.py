@@ -1,7 +1,7 @@
 # Dentro de Blender, oculto: una foto por llamada.  -- vista salida
 import bpy,sys,json,os
 from mathutils import Vector as V
-D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','malla','valvas')+'/'
+D=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','malla',*os.environ.get('CARPETA','valvas').split('/')))+'/'     # CARPETA=lleno/valvas para el corazon lleno
 vista,sal=sys.argv[sys.argv.index('--')+1:][:2]
 C=json.load(open(D+'camara.json'));L,r,e2=(V(C[k]) for k in ('L','r','e2'))
 bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene
@@ -32,27 +32,39 @@ def obj(n,m,corte=None,suave=0,plano=False):
             for p in pl: p.material_index=1
     return o
 v,modo=vista.split('_')[:2]
-H=dict(mit=(1937,1947),tri=(1938,1948,1951))[v]
-if modo=='antes':
-    for i in H: obj('atlas_%d'%i,viejo)
-    for i in ((374,376) if v=='mit' else (375,377,378)): obj('atlas_%d'%i,pap)
+if v=='4c':          # corazon entero, abierto por el plano de cuatro camaras (o cerrado: 4c_fuera)
+    n=L.cross(r).normalized();c0=V(C['c']);d=-n if n.dot(V((0,0,1)))<0 else n;q=(c0,d)
+    vena=mat('vena',(.16,.20,.42),.45);art=mat('arteria',(.62,.10,.07),.42);aur=mat('auricula',(.46,.12,.11),.5,.1);cor=mat('coronaria',(.75,.16,.06),.4)
+    ab=None if modo=='fuera' else q
+    for k,m_ in (('pared_ventriculo',mus),('pared_auricula_izq',aur),('pared_auricula_der',aur),('aorta',art),('tronco_pulmonar',vena),('cavas',vena),('venas_pulmonares',art),('seno_coronario',vena),('coronarias',cor),('venas_cardiacas',vena)): obj('../'+k,m_,corte=ab)
+    for k in ('valvula_aortica','valvula_pulmonar'): obj('../'+k,valva,corte=ab)
+    if ab:
+        for k in (1937,1947,1938,1948,1951): obj(str(k),valva)
+        for k in ('cuerdas_mitral','cuerdas_tricuspide'): obj(k,cue)
+        for k in ('atlas_376','papilar_pm','atlas_375','atlas_377','atlas_378'): obj(k,pap)
+    m=c0+L*1.6+r*1.2;ancho=16.5
 else:
-    for i in H: obj(str(i),valva)
-    obj('cuerdas_'+('mitral' if v=='mit' else 'tricuspide')+('' if modo=='dentro' and v=='tri' else '_papilar'),cue)
-    for n in (('atlas_376','papilar_pm') if v=='mit' else ('atlas_375','atlas_377','atlas_378')): obj(n,pap)
-m=V(C[v]);a={'mit':(-r*.8-e2*.75,e2*.9-r*.35),'tri':(r*.9-e2*.35,e2*.9+r*.3)}[v];d=a[1 if 'b' in vista.split('_')[2:] else 0].normalized();ancho=9.2
-if modo=='dentro': # la pared abierta por un plano que pasa por delante de los papilares
-    obj('pared_ventriculo',mus,corte=(m+d*(.9 if v=='mit' else 1.2),d));ancho=9.5
-m=m-L*(1.5 if v=='mit' else 2.0);ancho=ancho if modo=='dentro' else (7.6 if v=='mit' else 8.8)
-if 'cerca' in vista: m=m+L*1.4;ancho=4.6
+    H=dict(mit=(1937,1947),tri=(1938,1948,1951))[v]
+    if modo=='antes':
+        for i in H: obj('atlas_%d'%i,viejo)
+        for i in ((374,376) if v=='mit' else (375,377,378)): obj('atlas_%d'%i,pap)
+    else:
+        for i in H: obj(str(i),valva)
+        obj('cuerdas_'+('mitral' if v=='mit' else 'tricuspide')+('' if modo=='dentro' and v=='tri' else '_papilar'),cue)
+        for n in (('atlas_376','papilar_pm') if v=='mit' else ('atlas_375','atlas_377','atlas_378')): obj(n,pap)
+    m=V(C[v]);a={'mit':(-r*.8-e2*.75,e2*.9-r*.35),'tri':(r*.9-e2*.35,e2*.9+r*.3)}[v];d=a[1 if 'b' in vista.split('_')[2:] else 0].normalized();ancho=9.2
+    if modo=='dentro': # la pared abierta por un plano que pasa por delante de los papilares
+        obj('pared_ventriculo',mus,corte=(m+d*(.9 if v=='mit' else 1.2),d));ancho=9.5
+    m=m-L*(1.5 if v=='mit' else 2.0);ancho=ancho if modo=='dentro' else (7.6 if v=='mit' else 8.8)
+    if 'cerca' in vista: m=m+L*1.4;ancho=4.6
 cam=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cam);S.collection.objects.link(co);S.camera=co;cam.type='ORTHO';cam.ortho_scale=ancho
-pos=m+d*40+L*7;co.location=pos;z=(pos-m).normalized();x=L.cross(z).normalized();y=z.cross(x)
+pos=m+d*40+(L*7 if v!='4c' else L*0);co.location=pos;z=(pos-m).normalized();x=L.cross(z).normalized();y=z.cross(x)
 from mathutils import Matrix
 R=Matrix((x,y,z)).transposed();co.matrix_world=Matrix.Translation(pos)@R.to_4x4()
 def sol(dx,dy,dz,e,ang,cl):
     l=bpy.data.lights.new('s','SUN');l.energy=e;l.angle=ang;l.color=cl;o=bpy.data.objects.new('s',l);S.collection.objects.link(o);q=(x*dx+y*dy+z*dz).normalized();o.rotation_euler=q.to_track_quat('Z','Y').to_euler()
 sol(-.7,.8,.9,3.6,.12,(1,.95,.9));sol(.9,.1,.5,1.1,.5,(.75,.85,1));sol(.2,.7,-.9,2.2,.2,(1,.9,.85))
-if modo=='dentro': sol(.1,.15,1,2.2,.3,(1,.93,.88))
+if modo in('dentro','corte'): sol(.1,.15,1,2.2,.3,(1,.93,.88))
 w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.012,.012,.016,1);w.node_tree.nodes['Background'].inputs[1].default_value=1
 MOT=os.environ.get('MOTOR','eevee');PX=int(os.environ.get('PX','1300'))
 print('ESCENA LISTA',flush=True)

@@ -7,6 +7,8 @@
 #include "Combustible.h"
 #include "Esqueleto.h"
 #include "Lesion.h"
+#include "Camina.h"
+#include "CaminaPesos.h"
 #include "Circulacion.generated.h"
 class UTextureRenderTarget2D; class UMaterialParameterCollection; class UInstancedStaticMeshComponent; class AHUD; class UFont;
 // Corazón y sangre: resuelve la circulación y mueve paredes, color y glóbulos. Modo 0 nada visible, 1 corazón, 2 sangre.
@@ -65,13 +67,16 @@ public:
 	UFUNCTION(BlueprintCallable, Category = Body) FString TextoLesion(int32 Cual);
 	UFUNCTION(BlueprintCallable, Category = Body) FVector Sigue();
 	UFUNCTION(BlueprintCallable, Category = Body) int32 Lejos();
+	// Caminar: la red manda los 16 músculos de las piernas. 0 quieto, 1 sano, 2 derrame sin practicar, 3 derrame después de practicar
+	UFUNCTION(BlueprintCallable, Category = Body) void PonMarcha(int32 Cual);
+	UFUNCTION(BlueprintCallable, Category = Body) int32 QueMarcha();
 private:
 	bool Lee(); void SubeImpulso(); void SubeNodos(); void MueveGlobulos(double q, const FVector& Ojo, double MetrosPorPixel); int32 Celda(double x, double y, double z) const; FVector Late(FVector v) const; int32 MedioDe(int32 Pieza) const;
 	Sangre::FRed Red; Sangre::FCirc Ci; Musculo::FPierna Pi; Combustible::FEnlace Co;
 	// El cuerpo entero tiene su propio reparto de combustible: la pantorrilla de Pi y la de Pn son el mismo músculo,
 	// así que nunca están los dos en la misma lista. Modo 4 usa Pi; modo 5 usa Pn y el brazo.
 	Esqueleto::FPiernas Pn; Esqueleto::FPostura Po; Esqueleto::FBrazo Br; Esqueleto::FMando Ma; Lesion::FCaso Le;
-	Combustible::FEnlace Cb; Combustible::FLista Lb; double restoC = 0, empujaT = 0; bool hayC = false; void Cuerpo(double d); void IniciaCuerpo(); void Levanta(); void SubePose(); FVector Centro = FVector::ZeroVector; int32 Puesto = -1; bool Lejos_ = false;
+	Combustible::FEnlace Cb; Combustible::FLista Lb; Camina::FPaseo Red_; int32 Marcha = 0; uint32 Intento = 0; double CaeT = 0; FLinearColor PoAn[3] = {}; bool hayAn = false; double Avance = 0, qAntes = 0, PtA[4] = {}; bool hayPt = false; double restoC = 0, empujaT = 0; bool hayC = false; void Cuerpo(double d); void IniciaCuerpo(); void Levanta(); void SubePose(); FVector Centro = FVector::ZeroVector; int32 Puesto = -1; bool Lejos_ = false;
 	void Pantorrilla(double d); void CurvasMusculo(AHUD* H, UFont* F, double e, double x, double y, double w, double h, int32 Tipo); Sangre::FElec El; bool Listo = false, Electrodo = false;
 	TArray<int32> Of, Li, CI, CA, CM, IM, CG; TArray<FVector3f> X, Tg; TArray<float> Ar, Ep; TArray<TArray<int32>> Hijos; int32 Sitio[8] = {}; double Vol = 97.6, CH = .002, CMx = 1, CLo[3] = {}, CCa[3] = {}; int32 CN[3] = {};
 	TArray<int32> Gi; TArray<float> Gf, Gh; TArray<FVector3f> Go; TArray<FQuat> Gq; TArray<FVector> Cx; TArray<bool> Cv; double Entra = 0, Tiempo = 0; FRandomStream Az{ 7 }; TArray<FTransform> Tr; TArray<FLinearColor> Imp; int32 Veces = 0;

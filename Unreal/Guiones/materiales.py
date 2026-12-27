@@ -86,9 +86,9 @@ def textura(n, x, y):
     EL.save_loaded_asset(t); return t
 rn, ri, ro = textura('RT_nodos', 128, 44), textura('RT_impulso', 3840, 59), textura('RT_organo', NP, 1)
 mpc = unreal.load_asset('/Game/Visor/MPC_vivo') if EL.does_asset_exist('/Game/Visor/MPC_vivo') else AT.create_asset('MPC_vivo', '/Game/Visor', unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
-if len(mpc.get_editor_property('vector_parameters')) != 3:
-    l = []
-    for k in ('PoseA', 'PoseB', 'PoseC'): q = unreal.CollectionVectorParameter(); q.set_editor_property('parameter_name', k); q.set_editor_property('default_value', unreal.LinearColor(0, 0, 0, 0)); l.append(q)
+if len(mpc.get_editor_property('vector_parameters')) != 10:
+    l = list(mpc.get_editor_property('vector_parameters')); ya = [str(q.get_editor_property('parameter_name')) for q in l]   # se añaden al final: cambiar los que ya hay obligaría a rehacer todo
+    for k in [k for k in ('PoseA', 'PoseB', 'PoseC', 'FuerA', 'FuerB', 'FuerC', 'FuerD', 'AntesA', 'AntesB', 'AntesC') if k not in ya]: q = unreal.CollectionVectorParameter(); q.set_editor_property('parameter_name', k); q.set_editor_property('default_value', unreal.LinearColor(0, 0, 0, 0)); l.append(q)
     mpc.set_editor_property('vector_parameters', l); EL.save_loaded_asset(mpc)
 if len(mpc.get_editor_property('scalar_parameters')) != 12:
     l = []
@@ -139,7 +139,7 @@ def fuentes(m, s):
     E = lambda c, y: ML.create_material_expression(m, c, -700, y)
     st = E(unreal.MaterialExpressionTextureObject, -200); st.set_editor_property('texture', rt); st.set_editor_property('sampler_type', unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR); u0 = E(unreal.MaterialExpressionTextureCoordinate, -100); u1 = E(unreal.MaterialExpressionTextureCoordinate, 350); u1.set_editor_property('coordinate_index', 1)
     f = dict(ST=st, U=u0, WV=E(unreal.MaterialExpressionWorldPosition, 220), NV=E(unreal.MaterialExpressionVertexNormalWS, 520))
-    for i, k in enumerate(('PA', 'PB', 'PC')): f[k] = E(unreal.MaterialExpressionCollectionParameter, 1900 + i * 100); f[k].set_editor_property('collection', mpc); f[k].set_editor_property('parameter_name', 'Pose' + 'ABC'[i])
+    for i, k in enumerate(('PA', 'PB', 'PC')): f[k] = E(unreal.MaterialExpressionCollectionParameter, 1900 + i * 100); f[k].set_editor_property('collection', mpc); f[k].set_editor_property('parameter_name', 'Pose' + 'ABC'[i]); f[k + 'v'] = antes(m, f[k], 'ABC'[i], 1900 + i * 100)
     # El dibujo de la superficie va pegado al tejido: se lee en el sitio que tenía antes de moverse, y la normal gira con el hueso
     w0 = E(unreal.MaterialExpressionWorldPosition, 200); po = de(f, 'PA PB PC')
     if s != 'viscera': w0.set_editor_property('world_position_shader_offset', unreal.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS); wp = w0
@@ -152,8 +152,17 @@ def vivos(m, f):
     f['N2'] = E(unreal.MaterialExpressionTextureCoordinate, 300); f['N2'].set_editor_property('coordinate_index', 2)
     for i, (k, n) in enumerate((('DV', 'DV'), ('TL', 'Tl'), ('PE', 'Peri'), ('ON', 'Onda'), ('EX', 'Exa'), ('DVI', 'DVi'), ('GR', 'Gra'), ('TO', 'Tob'), ('CO', 'Cor'), ('AG', 'AcG'), ('AS', 'AcS'), ('AT', 'AcT'))): f[k] = E(unreal.MaterialExpressionCollectionParameter, 400 + i * 100); f[k].set_editor_property('collection', mpc); f[k].set_editor_property('parameter_name', n)
     return f
+def antes(m, p, l, y):   # postura de este cuadro y del anterior: sin la anterior, el motor cree que nada se movió y deja motas detrás de la pierna
+    a = ML.create_material_expression(m, unreal.MaterialExpressionCollectionParameter, -1000, y); a.set_editor_property('collection', mpc); a.set_editor_property('parameter_name', 'Antes' + l)
+    s = ML.create_material_expression(m, unreal.MaterialExpressionPreviousFrameSwitch, -500, y)
+    if not (ML.connect_material_expressions(p, '', s, 'Current Frame') and ML.connect_material_expressions(a, '', s, 'Previous Frame')): print('no conecta el cuadro anterior', ML.get_material_expression_input_names(s))
+    return s
+def fuerzas(m):   # fuerza de los 8 músculos de cada pierna: 1 y 2 la izquierda, 3 y 4 la derecha
+    o = []
+    for i in range(4): e = ML.create_material_expression(m, unreal.MaterialExpressionCollectionParameter, -700, 2600 + i * 100); e.set_editor_property('collection', mpc); e.set_editor_property('parameter_name', 'Fuer' + 'ABCD'[i]); o.append(('F%d' % (i + 1), e))
+    return o
 de = lambda f, l: [(k, f[k]) for k in l.split()]
-mv = lambda f, l: de(dict(f, WP=f['WV'], N=f['NV']), l + ' PA PB PC')   # para mover vértices: el sitio y la normal sin tocar
+mv = lambda f, l: de(dict(f, WP=f['WV'], N=f['NV'], PA=f['PAv'], PB=f['PBv'], PC=f['PCv']), l + ' PA PB PC')   # para mover vértices: el sitio y la normal sin tocar
 def fija(m, n): 
     m.set_editor_property('used_with_nanite', n); ML.recompile_material(m); EL.save_loaded_asset(m)
 EST = 'float4 e4=ST.Load(int3((int)round(U.x),0,0));'
@@ -193,7 +202,7 @@ def solido(s, mask):
         P(custom(m, MUEVE + pierna(s) + pose(s) + 'return d;', F3, 1400, mv(f, 'WP U N N2 TN DV EX TI DVI GR TO CO')), '', MP.MP_WORLD_POSITION_OFFSET)
         if s == 'viscera': o = custom(m, ONDA, F3, 1600, de(f, 'WP N2 TI DV TL PE ON DVI GR')); P(custom(m, EST + 'float f=pow(1.-saturate(abs(dot(N,CV))),2.);return OL+e4.b*float3(1.,.62,.16)*(1.1+6.*f);', F3, 700, Q + de(f, 'N CV') + [('OL', o)]), '', MP.MP_EMISSIVE_COLOR)
     else: P(custom(m, 'float3 d=0;' + pierna(s) + pose(s) + 'return d;', F3, 1400, mv(f, 'WP U TO CO')), '', MP.MP_WORLD_POSITION_OFFSET)
-    if s == 'musculo': P(custom(m, EST + 'float f=pow(1.-saturate(abs(dot(N,CV))),2.);int id=(int)round(U.x);float q=(id==34||id==35||id==40||id==41)?AG:(id==114||id==115)?AS:(id==116||id==117)?AT:0.;return q*float3(.55,.13,.02)*.6+e4.b*float3(1.,.62,.16)*(1.1+6.*f);', F3, 700, Q + de(f, 'N CV AG AS AT')), '', MP.MP_EMISSIVE_COLOR)
+    if s == 'musculo': P(custom(m, EST + 'float f=pow(1.-saturate(abs(dot(N,CV))),2.);int id=(int)round(U.x);float q=(id==34||id==35||id==40||id==41)?AG:(id==114||id==115)?AS:(id==116||id==117)?AT:0.;if(PA.w>.5){bool iz=WV.x>0.;float4 a=iz?F1:F3,b=iz?F2:F4;q=(id==80||id==81)?a.x:(id==88||id==89||id==102||id==103)?a.y:(id==106||id==107)?a.z:(id==36||id==37||(id>=110&&id<=113)||id==126||id==127)?a.w:(id>=120&&id<=125)?b.x:(id==34||id==35||id==40||id==41)?b.y:(id==114||id==115)?b.z:(id==116||id==117)?b.w:0.;return pow(max(q,0.),1.2)*float3(14.,4.6,.1)+e4.b*float3(1.,.62,.16)*(1.1+6.*f);}return q*float3(.55,.13,.02)*.6+e4.b*float3(1.,.62,.16)*(1.1+6.*f);', F3, 700, Q + de(f, 'N CV AG AS AT PA WV') + fuerzas(m)), '', MP.MP_EMISSIVE_COLOR)
     if mask: P(custom(m, EST + 'return e4.r;', F1, 1200, Q), '', MP.MP_OPACITY_MASK)
     c = ML.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -300, 800); c.set_editor_property('constant', unreal.LinearColor(*sub, 1)); P(custom(m, CORAZ + ISQ + 'float4 og=OR.Load(int3((int)round(U.x),0,0));return lerp(S*(N2.y>.5?.55:1.),float3(.02,.006,.04),iw*step(1.5,N2.y))*(1.-.85*og.a);', F3, 800, [('S', c), ('WP', f['WP'])] + de(f, 'U OR N2 TI DV DVI GR')) if s == 'viscera' else custom(m, 'return S*smoothstep(12.,42.,PR);', F3, 800, [('S', c)] + de(f, 'PR')) if 'PR' in f else c, '', MP.MP_SUBSURFACE_COLOR)
     for val, prop, y in ((esp * .4, MP.MP_SPECULAR, 950), ((1 - op) * (.45 if hondo else 1.), MP.MP_OPACITY, 1050)): k = ML.create_material_expression(m, unreal.MaterialExpressionConstant, -300, y); k.set_editor_property('r', val); P(k, '', prop)
@@ -227,8 +236,8 @@ for s in J['sis']:
     fantasma(s)
 m = nuevo('M_fondo'); m.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT); ML.connect_material_property(custom(m, 'float2 u=GetViewportUV(Parameters)-float2(.58,.45);u.x*=1.5;float d=saturate(length(u)*1.25);return lerp(float3(.039,.039,.042),float3(.0035,.0035,.0038),smoothstep(0.,1.,d))*12.;', F3, 0, []), '', MP.MP_EMISSIVE_COLOR); fija(m, False)
 # Piso del modo Cuerpo: gris oscuro con rayas cada 25 cm, para ver dónde apoya
-m = nuevo('M_piso'); w_ = ML.create_material_expression(m, unreal.MaterialExpressionWorldPosition, -700, 0)
-ML.connect_material_property(custom(m, 'float2 u=WP.xy/25.,a=abs(frac(u-.5)-.5)/max(fwidth(u),1e-4);float l=1.-saturate(min(a.x,a.y)-.4);return lerp(float3(.02,.02,.022),float3(.06,.06,.065),l);', F3, 0, [('WP', w_)]), '', MP.MP_BASE_COLOR); c = ML.create_material_expression(m, unreal.MaterialExpressionConstant, -300, 400); c.set_editor_property('r', .7); ML.connect_material_property(c, '', MP.MP_ROUGHNESS); fija(m, False)
+m = nuevo('M_piso'); b_ = ML.create_material_expression(m, unreal.MaterialExpressionCollectionParameter, -700, 200); b_.set_editor_property('collection', mpc); b_.set_editor_property('parameter_name', 'PoseB'); w_ = ML.create_material_expression(m, unreal.MaterialExpressionWorldPosition, -700, 0)
+ML.connect_material_property(custom(m, 'float2 u=WP.xy/25.,a=abs(frac(u-.5)-.5)/max(fwidth(u),1e-4);float l=1.-saturate(min(a.x,a.y)-.4);return lerp(float3(.02,.02,.022),float3(.06,.06,.065),l);', F3, 0, [('WP', w_)]), '', MP.MP_BASE_COLOR); w_.set_editor_property('world_position_shader_offset', unreal.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS); ML.connect_material_property(custom(m, 'return float3(0.,-PB.w,0.);', F3, 700, [('PB', antes(m, b_, 'B', 200))]), '', MP.MP_WORLD_POSITION_OFFSET); c = ML.create_material_expression(m, unreal.MaterialExpressionConstant, -300, 400); c.set_editor_property('r', .7); ML.connect_material_property(c, '', MP.MP_ROUGHNESS); fija(m, False)
 sangre()
 m = nuevo('M_coagulo'); c = ML.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -300, 0); c.set_editor_property('constant', unreal.LinearColor(.05, .002, .006, 1)); ML.connect_material_property(c, '', MP.MP_BASE_COLOR); fija(m, False)
 # Patio real (foto panorámica) proyectado en el suelo y alrededor, para la vista de realidad aumentada

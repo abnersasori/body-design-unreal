@@ -64,9 +64,10 @@ def clava(q,fuera):
     """mete el nacimiento 0,6 mm en la carne de la pared, aunque haya rendija entre la cavidad y el musculo"""
     for t in np.arange(.0,.5,.01):
         if MURO((q+fuera*t)[None])[0] and MURO((q+fuera*(t+.06))[None])[0]: return q+fuera*(t+.06)
-    w=cerca(q,*corta.obj('pared_ventriculo'));d=uni(w-q)           # no hay de frente: al punto de musculo mas cercano
-    for t in np.arange(0,.3,.01):
-        if MURO((w+d*t)[None])[0]: print('   clavada en el musculo mas cercano, a %.1f mm'%(np.linalg.norm(w-q)*10));return w+d*(t+.04)
+    g=np.random.default_rng(5).normal(size=(6000,3))*.22;g=g[np.argsort(np.linalg.norm(g,axis=1))]      # no hay de frente: el musculo mas cercano
+    for d in g[MURO(q+g)]:
+        k=q+d
+        if all(MURO((k+u)[None])[0] for u in .03*np.vstack([np.eye(3),-np.eye(3)])): print('   clavada en el musculo mas cercano, a %.1f mm'%(np.linalg.norm(d)*10));return k
     print('   aviso: sin musculo cerca de',q.round(2));return q+fuera*.05
 def pared(p,atras,malla_,sep):
     """punto de la pared mas cercano a una meta"""
