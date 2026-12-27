@@ -1,0 +1,10 @@
+# Dependencias de Python para reconstruccion completa de Body Design Unreal
+# (hemodinamica ventricular, mallas anatomicas .glb, grafo semantico ONNX y utilidades)
+numpy>=2.0.0
+pillow>=10.3.0
+onnxruntime>=1.19.0
+tokenizers>=0.20.0
+moderngl>=5.10.0
+scipy>=1.13.0
+scikit-image>=0.24.0
+trimesh>=4.4.0

@@ -20,10 +20,17 @@
     },
     {
       "zip_name": "body-design-complemento-hemodinamica.zip",
-      "zip_bytes": 54526835,
-      "zip_sha256": "cd19fc045bb6d1675d25ab1fdf8318aacef7685825be1458634d30535f698008",
+      "zip_bytes": 54785946,
+      "zip_sha256": "b4fe5991e02e82867aefb8943ffbec6b83dcd272d087c0a9a41c9086958977c8",
       "check_file": "Unreal_complemento/1_instalador/vc_redist.x64.exe",
       "check_size": 18569648
+    },
+    {
+      "zip_name": "body-design-dependencias-grafo-onnx.zip",
+      "zip_bytes": 79096206,
+      "zip_sha256": "f59aa112d48cedc8afb86a5c17622b8d8792c55ff35147b02df04d8aea3a6d83",
+      "check_file": "Unreal/Grafo/modelo_significado/tokenizer.json",
+      "check_size": 9081518
     },
     {
       "zip_name": "body-design-videos-demostracion.zip",

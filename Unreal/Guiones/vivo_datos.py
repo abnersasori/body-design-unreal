@@ -1,6 +1,6 @@
 # Exporta la red de arterias, el corazón y la cavidad a Content/Datos/vivo.bin, y añade UV2 (nodo de la red, pared) a los GLB
 import json, base64, struct, re, sys, numpy as np, os
-src = sys.argv[1]; U = '@BODY_DESIGN_ROOT@/Unreal/'
+from pathlib import Path as _P; _R = _P(__file__).resolve().parents[2]; src = sys.argv[1] if len(sys.argv) > 1 else str(_R / 'Unreal_complemento/3_origen_modelos'); U = (_R / 'Unreal').as_posix() + '/'
 def js(q): t = open(f'{src}/cuerpo/datos/{q}.js', encoding='utf8').read(); i = t.index('=') + 1; return json.loads(t[i:].rstrip().rstrip(';'))
 R, K, V = js('red'), js('corazon'), js('cavidad'); b = lambda s, t: np.frombuffer(base64.b64decode(s), t)
 P = json.load(open(U + 'Fuente/piezas.json', encoding='utf8')); A = {}; n = R['n']

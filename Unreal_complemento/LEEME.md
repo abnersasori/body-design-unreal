@@ -68,11 +68,11 @@ No van aquí porque son de terceros y se instalan aparte.
 | Programa | Lo usa | Ruta original |
 |---|---|---|
 | Python 3.13 con `numpy`, `pillow`, `onnxruntime`, `tokenizers`, `moderngl` | Guiones en general | `C:\Python313` |
-| Python 3.11 con `numpy`, `scipy` | `Grafo\guiones\actualiza.py` | `@USER_HOME@/AppData\Local\Programs\Python\Python311` |
-| Modelo `paraphrase-multilingual-MiniLM-L12-v2` (ONNX) | Buscador de `Grafo` | `@USER_HOME@/.cache\huggingface\hub` |
+| Python 3.11 con `numpy`, `scipy` | `Grafo\guiones\actualiza.py` | `@USER_HOME@\AppData\Local\Programs\Python\Python311` |
+| Modelo `paraphrase-multilingual-MiniLM-L12-v2` (ONNX) | Buscador de `Grafo` | `@USER_HOME@\.cache\huggingface\hub` |
 | Blender 4.4 | `Organos\guiones` | `C:\Program Files\Blender Foundation\Blender 4.4` |
-| ffmpeg | Grabar videos | `ffmpeg` |
-| Piper y su voz en español | Narración de videos | `@BODY_DESIGN_ROOT@/Programas/voz` |
+| ffmpeg | Grabar videos | `C:\ffmpeg\ffmpeg-2025-10-12-git-0bc54cddb1-essentials_build` |
+| Piper y su voz en español | Narración de videos | `@USER_HOME@/piper-es` |
 
 Versiones usadas: en Python 3.13, numpy 2.2.3, pillow 13.0.0, onnxruntime 1.32.0, tokenizers 0.23.3 y moderngl 5.13.0; en Python 3.11, numpy 1.26.4 y scipy 1.15.1.
 
@@ -84,13 +84,13 @@ La aplicación y el proyecto de Unreal no dependen de estas rutas. Los guiones s
 |---|---|---|
 | `@BODY_DESIGN_ROOT@/Unreal` | Tu carpeta `Unreal` | `Guiones` (`.sh` y `.py`), `Organos\guiones`, `Caminar\malla.py`, `work\tools\exporta.mjs` |
 | `@BODY_DESIGN_ROOT@/Unreal_complemento/2_flujo_sangre/cavidad/` | `2_flujo_sangre\cavidad` de este complemento | `Guiones\cavidad\campo.py`, línea 5 |
-| `@BODY_DESIGN_ROOT@/Unreal_complemento/site-packages` | Bórrala e instala `numpy` y `pillow` en Python | `Guiones\cavidad\*.py`, `Guiones\video\monta.py` y `sonda.py` |
+| `@BODY_DESIGN_ROOT@/herramientas` | Bórrala e instala `numpy` y `pillow` en Python | `Guiones\cavidad\*.py`, `Guiones\video\monta.py` y `sonda.py` |
 | `@UE_5_9_ROOT@` | Tu carpeta de Unreal 5.9 | `Guiones\compila.sh`, `empaca.sh` y los demás `.sh` que lo lanzan |
 | `C:\Program Files\Microsoft Visual Studio\2022\Community` | Tu Visual Studio | `Guiones\cavidad\comp.bat` |
 | Rutas de ffmpeg, Blender y Piper del apartado 5 | Las tuyas | `Guiones\video`, `Guiones\tomas_c.json`, `Organos\guiones\valvas.py` |
 
 Carpeta de trabajo original de `3_origen_modelos`:
-`@BODY_DESIGN_ROOT@/Unreal_complemento/3_origen_modelos
+`@BODY_DESIGN_ROOT@/Unreal_complemento/3_origen_modelos`
 
 ## 7. Qué se comprobó
 

@@ -2,28 +2,30 @@
 
 > **Repositorio Público** · Categoría: [**Mega Proyectos**](https://github.com/abnersasori/mega-proyecto)
 
-Simulador anatómico, cardiovascular y biomecánico humano en tiempo real construido sobre **Unreal Engine 5.9 (C++ / DirectX 12 / Shader Model 6)** acompañado de un solucionador numérico propio en C++/Python para flujo sanguíneo intracavitario ventricular (comparación fisiológica **corazón sano vs. infarto agudo de miocardio**), cinemática de marcha humana, disección multicapa de sistemas anatómicos y buscador semántico por grafo anatómico.
+Simulador anatómico, cardiovascular y biomecánico humano en tiempo real construido sobre **Unreal Engine 5.9 (C++ / DirectX 12 / Shader Model 6)** acompañado de un solucionador numérico propio en C++/Python para flujo sanguíneo intracavitario ventricular (comparación fisiológica **corazón sano vs. infarto agudo de miocardio**), cinemática y costo metabólico de marcha humana (`Camina.h` / `CaminaPesos.h`), disección multicapa de sistemas anatómicos, laboratorio electrofisiológico (`visor/lab.js`) y buscador semántico offline por grafo anatómico (`ONNX`).
 
 ---
 
-## Qué Incluye Esta Solución
+## Qué Incluye Esta Solución (100% Auto-Contenida y Reconstruible)
 
-1. **Aplicación Nativa Empaquetada Lista para Usar (`Unreal/Salida_nueva/Windows/BodyDesign.exe`)**:
+1. **Aplicación Nativa DirectX 12 Lista para Usar (`Unreal/Salida_nueva/Windows/BodyDesign.exe`)**:
    - No requiere tener instalado Unreal Engine ni Visual Studio para ejecutarla (únicamente Windows 10/11 x64 y GPU con soporte DirectX 12 / Shader Model 6).
 2. **Proyecto Completo de Unreal Engine 5.9 (`Unreal/BodyDesign.uproject` + `Unreal/Source/`)**:
-   - Código fuente C++ del módulo `BodyDesign`, configuración de renderizado, materiales anatómicos (`Unreal/Content`), mallas base `.glb` (`Unreal/Fuente`) y binarios compilados para UE 5.9.
+   - Código fuente C++ completo del módulo `BodyDesign`, configuración de renderizado, niveles (`NivelAR.umap`), materiales anatómicos (`Unreal/Content`), mallas base `.glb` (`Unreal/Fuente`) y binarios compilados para UE 5.9.
 3. **Hemodinámica y Flujo Intracavitario Ventricular (`Unreal/Guiones/cavidad/` + `Unreal_complemento/2_flujo_sangre/`)**:
-   - Solucionador C++ (`cav.cpp`) y reconstructor volumétrico (`campo.py` → `Content/Datos/flujo.bin` y `vivo.bin`) que modelan el campo de velocidades y vórtices sanguíneos dentro del ventrículo en estado sano frente a tejido post-infarto.
-4. **Biomecánica de la Marcha, Órganos y Grafo Anatómico (`Unreal/Caminar/`, `Unreal/Organos/`, `Unreal/Grafo/`)**:
-   - Ciclo de locomoción musculoesquelética, generación procedural/valvular de órganos y grafo semántico de estructuras anatómicas.
-5. **Visor Ligero WebView2 / Three.js (`Body Design.exe` + `fuente/BodyDesign.cs` + `visor/`)**:
-   - Primera edición ligera en C# + WebView2 + Three.js incluida como visor rápido complementario.
+   - Solucionador C++17 OpenMP/AVX2 (`cav.cpp` + `comp.bat` con autodetección `vswhere`) y reconstructor volumétrico (`campo.py` → `Content/Datos/flujo.bin` y `vivo_datos.py` → `Content/Datos/vivo.bin`) que modelan el campo de velocidades y vórtices sanguíneos dentro del ventrículo sano frente a tejido post-infarto.
+4. **Grafo Anatómico Semántico Offline + Modelo ONNX Incluido (`Unreal/Grafo/`)**:
+   - Incluye el paquete del modelo `paraphrase-multilingual-MiniLM-L12-v2` cuantizado en ONNX (`Unreal/Grafo/modelo_significado/`) para reconstruir vectores e índices semánticos **100% sin conexión a Internet ni caché externo de HuggingFace**.
+5. **Origen Reconstruible de Modelos 3D y Three.js Local (`Unreal_complemento/3_origen_modelos/`)**:
+   - Piezas anatómicas reconstruidas (carótidas, yugulares, vagos, hipoglosos, faciales, pulmones), visor base con `three.module.js` empaquetado localmente sin depender de CDN y exportador `work/tools/exporta.mjs` compatible con Chrome o Microsoft Edge preinstalado en Windows (`package.json` + `package-lock.json` incluidos).
+6. **Visor Ligero WebView2 / Three.js + Laboratorio (`Body Design.exe` + `fuente/BodyDesign.cs` + `visor/`)**:
+   - Incluye binarios WebView2 y script `Compilar_Lanzador_WebView2.cmd` para recompilar `Body Design.exe` usando únicamente el compilador `csc.exe` integrado de fábrica en Windows.
 
 ---
 
-## Instalación y Uso Rápido en Cualquier PC (Windows 10/11 x64)
+## 1. Instalación Rápida en Cualquier PC (1 Clic)
 
-Como este repositorio y su entrega (`Release v1.0.0`) son **100% públicos**, cualquier persona puede clonarlo y descargar automáticamente todos los binarios y activos verificados por `SHA-256` sin necesidad de cuenta ni token:
+Como este repositorio y su entrega (`Release v1.0.0`) son **100% públicos**, cualquier persona puede clonarlo y descargar automáticamente los **5 paquetes verificados por `SHA-256`** sin cuenta ni token:
 
 ```powershell
 git clone https://github.com/abnersasori/body-design-unreal.git
@@ -32,43 +34,84 @@ cd body-design-unreal
 .\Abrir_Body_Design.cmd
 ```
 
-*(Solo se necesita Git y Python 3.10+ en `PATH` para que `Preparar.cmd` descargue y verifique los paquetes públicos del Release).*
+Si también deseas dejar instaladas de una vez todas las librerías de Python (`requirements.txt`) y Node.js (`glTF-Transform`, `meshoptimizer`, `puppeteer-core`) para regenerar datos o mallas desde cero:
 
-### Si Windows solicita `VCRUNTIME140.dll` / `MSVCP140.dll`
-Ejecuta una sola vez el redistribuible oficial de Microsoft incluido tras `Preparar.cmd` en:
+```powershell
+.\Instalar_Dependencias.cmd
+```
+
+### Si Windows solicita `VCRUNTIME140.dll` o `MSVCP140.dll`
+Ejecuta una sola vez el redistribuible oficial firmado por Microsoft incluido tras `Preparar.cmd` en:
 `Unreal_complemento\1_instalador\vc_redist.x64.exe`
 
 ---
 
-## Abrir y Editar el Proyecto en Unreal Engine 5.9
+## 2. Paquetes Públicos Verificados (`ASSETS_MANIFEST.json` — `Release v1.0.0`)
 
-1. Ejecuta `.\Preparar.cmd` para restaurar `Unreal/Content`, `Unreal/Fuente`, `Unreal/Binaries` y `Unreal/Grafo`.
-2. Instala **Unreal Engine 5.9** (y **Visual Studio 2022** con *Desktop development with C++*, MSVC 14.44 y Windows SDK 10.0.22621 si deseas recompilar el código C++ en `Unreal/Source/`).
-3. Abre `Unreal\BodyDesign.uproject` (o ejecuta `.\Abrir_Proyecto_Unreal.cmd`).
+| Paquete en GitHub Release | Contenido | Verificación |
+|---|---|---|
+| `body-design-unreal-win64-app.zip` | Ejecutable nativo DirectX 12 (`Unreal/Salida_nueva/Windows/BodyDesign.exe`) + Visor ligero WebView2/Three.js (`Body Design.exe`, DLLs WebView2 y `visor/`) | `SHA-256` automático |
+| `body-design-unreal-project-content.zip` | `Unreal/Content` (`NivelAR.umap`, materiales, `flujo.bin`, `vivo.bin`), `Unreal/Fuente` (`.glb`), `Unreal/Binaries`, `Unreal/Grafo/datos` y `Unreal/Organos` | `SHA-256` automático |
+| `body-design-complemento-hemodinamica.zip` | `vc_redist.x64.exe`, datos CFD intracavitarios (`2_flujo_sangre/cavidad`), mallas y herramientas de reconstrucción (`3_origen_modelos` con `three.js` offline) | `SHA-256` automático |
+| `body-design-dependencias-grafo-onnx.zip` | Modelo semántico multilingüe ONNX (`paraphrase-multilingual-MiniLM-L12-v2`: `tokenizer.json` + `model_quint8_avx2.onnx`) en `Unreal/Grafo/modelo_significado/` | `SHA-256` automático |
+| `body-design-videos-demostracion.zip` | Recorridos completos y demostración comparativa del flujo ventricular en infarto (`Videos/`) | `SHA-256` automático |
 
----
-
-## Estructura del Repositorio
-
-| Ruta | Contenido |
-| :--- | :--- |
-| `Unreal/BodyDesign.uproject` | Descriptor del proyecto para Unreal Engine 5.9. |
-| `Unreal/Source/` | Código fuente C++ del módulo `BodyDesign`. |
-| `Unreal/Config/` y `Unreal/Build/` | Configuración del motor, perfiles gráficos DX12 e íconos. |
-| `Unreal/Guiones/` | Solucionador C++ de cavidad ventricular (`cavidad/cav.cpp`), integración de campos (`campo.py`, `vivo_datos.py`) y automatización. |
-| `Unreal/Caminar/` | Scripts y datos de cinemática y mallas de marcha humana. |
-| `Unreal/Organos/guiones/` | Modelado geométrico y valvular de órganos. |
-| `Unreal/Grafo/guiones/` | Construcción y actualización del grafo semántico anatómico. |
-| `fuente/` y `visor/` | Código C# (`BodyDesign.cs`) y visor Three.js de la primera edición ligera. |
-| `Unreal_complemento/LEEME.md` | Guía técnica detallada para regenerar `flujo.bin`, `vivo.bin` y modelos desde los datos de cavidad. |
-| `ASSETS_MANIFEST.json` | Manifiesto `SHA-256` de los 4 paquetes públicos alojados en GitHub Releases (`v1.0.0`). |
+Para auditar la integridad de todos los paquetes instalados en cualquier momento:
+```powershell
+python herramientas\preparar_body_design.py --verificar
+```
 
 ---
 
-## Créditos y Atribución de Modelos Anatómicos (`CC BY 4.0`)
+## 3. Guía Completa para Reconstruir Cada Subsistema Desde el Código Fuente
 
-Las mallas anatómicas base provienen de atlas científicos abiertos bajo licencia **Creative Commons Attribution 4.0 International (`CC BY 4.0`)**:
-- **BodyParts3D**, © The Database Center for Life Science (**DBCLS**), licenciado bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- **Human Reference Atlas (HRA)**, HuBMAP / Indiana University, licenciado bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+### A. Abrir y recompilar el módulo C++ en Unreal Engine 5.9
+- **Requisitos**: **Unreal Engine 5.9** + **Visual Studio 2022** (carga *Desarrollo de juegos con C++*, MSVC v143/14.44 y Windows 10/11 SDK).
+- **Pasos**:
+  1. Ejecuta `.\Preparar.cmd`.
+  2. Abre el proyecto con `.\Abrir_Proyecto_Unreal.cmd` (`Unreal\BodyDesign.uproject`).
+  3. Para compilar por línea de comandos (Git Bash):
+     ```bash
+     export UE_5_9_ROOT="C:/Program Files/Epic Games/UE_5.9"
+     bash Unreal/Guiones/compila.sh BodyDesignEditor Development
+     bash Unreal/Guiones/compila.sh BodyDesign Shipping
+     ```
 
-Al redistribuir o derivar modelos anatómicos de este repositorio, conserva siempre esta atribución.
+### B. Recompilar el lanzador C# WebView2 (`Body Design.exe`)
+No requiere instalar Visual Studio (usa el compilador `.NET Framework 4.x` integrado en Windows):
+```powershell
+.\Compilar_Lanzador_WebView2.cmd
+```
+
+### C. Reconstruir el flujo sanguíneo ventricular (`cav.cpp` → `flujo.bin`) y la red arterial (`vivo.bin` + `.glb`)
+1. Instala las dependencias Python (`pip install -r requirements.txt` o `.\Instalar_Dependencias.cmd`).
+2. *(Opcional — recalcular rejillas CFD desde `.dat` con Visual Studio 2022 C++)*:
+   ```powershell
+   call Unreal\Guiones\cavidad\comp.bat
+   Unreal\Guiones\cavidad\cav.exe Unreal_complemento\2_flujo_sangre\cavidad\sano.dat sano2.bin 2 2
+   Unreal\Guiones\cavidad\cav.exe Unreal_complemento\2_flujo_sangre\cavidad\infarto.dat infarto2.bin 2 2
+   ```
+3. Regenerar `Unreal/Content/Datos/flujo.bin`, `Unreal/Content/Datos/vivo.bin` y las mallas `.glb` con `TEXCOORD_2`:
+   ```powershell
+   python Unreal\Guiones\cavidad\campo.py
+   python Unreal\Guiones\vivo_datos.py
+   ```
+
+### D. Reconstruir el grafo anatómico semántico (`ONNX` 100% offline)
+Con `body-design-dependencias-grafo-onnx.zip` extraído por `Preparar.cmd` en `Unreal/Grafo/modelo_significado/` y `requirements.txt` instalado:
+```powershell
+python Unreal\Grafo\guiones\comprueba.py
+python Unreal\Grafo\guiones\busca.py "arteria coronaria descendente anterior"
+```
+
+### E. Reexportar mallas `.glb` base desde `3_origen_modelos` (Node.js + Chrome/Edge)
+```powershell
+cd Unreal_complemento\3_origen_modelos\work\tools
+npm ci
+node exporta.mjs
+```
+
+---
+
+## Créditos Anatómicos y Atribución de Datos Base
+Las mallas anatómicas base provienen de **BodyParts3D** (© The Database Center for Life Science — DBCLS) y **Human Reference Atlas**, distribuidos bajo licencia [**CC BY 4.0**](https://creativecommons.org/licenses/by/4.0/deed.es). Conserva esta atribución al redistribuir derivados de los modelos anatómicos.
