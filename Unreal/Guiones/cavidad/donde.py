@@ -1,0 +1,5 @@
+import sys; sys.path.insert(0, '@BODY_DESIGN_ROOT@/Unreal_complemento/site-packages'); import numpy as np
+C = np.load('cav.npy') * 100; cv = np.array([4.28, 43.51, 2.03]); ea = np.array([.62, -.6, .5]); ea /= np.linalg.norm(ea); s = (C - cv) @ ea; lo, hi = s.min(), s.max()
+for n in ('sano', 'infarto'):
+    b = open(n + '.bin', 'rb').read(); fa, nv = np.frombuffer(b, '<i4', 2); v = np.frombuffer(b, '<f4', fa * nv * 3, 8).reshape(fa, nv, 3); o = 8 + fa * nv * 12; k = np.frombuffer(b, '<i4', 1, o)[0]; q = np.frombuffer(b, '<f4', k * 3, o + 4).reshape(-1, 3)
+    z = ((q - cv) @ ea - lo) / (hi - lo); zc = (s - lo) / (hi - lo); sp = np.linalg.norm(v, axis=2); print(n, 'quedan', k, 'por tercio base/medio/punta', [round(100 * ((z >= a) & (z < a + 1 / 3)).mean()) for a in (0, 1 / 3, 2 / 3)], 'volumen', [round(100 * ((zc >= a) & (zc < a + 1 / 3)).mean()) for a in (0, 1 / 3, 2 / 3)]); print('  velocidad media cm/s por tercio', [round(float(sp[:, (zc >= a) & (zc < a + 1 / 3)].mean()), 1) for a in (0, 1 / 3, 2 / 3)], 'p99', np.percentile(sp, 99).round(), 'media en el tiempo', sp.mean(1).round().astype(int).tolist())

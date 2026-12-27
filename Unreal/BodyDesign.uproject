@@ -1,0 +1,23 @@
+{
+ "FileVersion": 3,
+ "EngineAssociation": "5.9",
+ "Category": "",
+ "Description": "Body Design",
+ "Plugins": [
+  {
+   "Name": "PythonScriptPlugin",
+   "Enabled": true
+  },
+  {
+   "Name": "EditorScriptingUtilities",
+   "Enabled": true
+  }
+ ],
+ "Modules": [
+  {
+   "Name": "BodyDesign",
+   "Type": "Runtime",
+   "LoadingPhase": "Default"
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+# Carpetas pesadas restauradas por Preparar.cmd desde GitHub Releases v1.0.0
+.cache_body_design_release/
+Unreal/Intermediate/
+Unreal/DerivedDataCache/
+Unreal/Saved/
+Unreal/Salida/
+Unreal/Salida_anterior/
+Unreal/Salida_vieja/
+Unreal/Salida_nueva/
+Unreal/Binaries/
+Unreal/Content/
+Unreal/Fuente/
+Unreal/Fotos/
+Unreal/Organos/*.glb
+Unreal/Organos/*.bin
+Unreal/Grafo/*.bin
+Unreal/Grafo/*.onnx
+Unreal/Grafo/*.json
+Fuente_antes_sangre/
+Videos/
+visor/datos/
+*.exe
+*.dll
+*.pdb
+*.zip
+*.log
+__pycache__/

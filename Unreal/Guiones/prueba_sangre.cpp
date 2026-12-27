@@ -1,0 +1,16 @@
+// Compara el cálculo en C++ con el de JavaScript, usando los datos exportados en texto
+#include "../Source/BodyDesign/Sangre.h"
+#include <cstdio>
+#include <cstring>
+#include <chrono>
+int main(int c, char** v) { FILE* F = fopen(v[1], "rb"); int n; fread(&n, 4, 1, F); Sangre::FRed D; D.n = n; auto rf = [&](Sangre::VD& a, int k) { std::vector<float> x(k); fread(x.data(), 4, k, F); a.assign(x.begin(), x.end()); }; auto ri = [&](Sangre::VI& a, int k) { a.resize(k); fread(a.data(), 4, k, F); };
+	rf(D.r, n); rf(D.l, n); rf(D.g, n); ri(D.p, n); ri(D.reg, n); int nr; fread(&nr, 4, 1, F); Sangre::VI rle; ri(rle, nr); Sangre::FElec e; fread(&e.nx, 4, 3, F); fread(e.lo, 8, 3, F); fread(e.cvi, 8, 3, F); fread(e.cvd, 8, 3, F); fread(e.sa, 8, 3, F); int s[8]; fread(s, 4, 8, F);
+	e.Inicia(rle); auto q = e.Activa(nullptr); printf("activacion %.4f %.4f %.4f ventriculos %.1f ms\n", q[0], q[12], q[23], (e.v1 - e.v0) * 1000);
+	Sangre::FCirc S; S.Inicia(D); S.q.clear(); for (int i = 0; i < 24; i++) S.q.push_back(.17 + i * .0025); auto t0 = std::chrono::steady_clock::now(); S.Paso(18 * 60. / 70); printf("%.1f ms de calculo por segundo de latido\n", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() / (18 * 60. / 70));
+	printf("aorta %.0f/%.0f VS %.0f FE %.0f GC %.2f VTD %.0f\n", S.ult.sis, S.ult.dia, S.ult.sv, S.ult.fe, S.ult.gc, S.ult.edv); double a[8], b[8], m[8] = {}, rg[8] = {}, tt = 0; for (int k = 0; k < 8; k++) a[k] = 0, b[k] = 1e9;
+	for (int i = 0; i < 857; i++) { S.Uno(); for (int k = 0; k < 8; k++) { a[k] = std::max(a[k], S.P[s[k]]); b[k] = std::min(b[k], S.P[s[k]]); m[k] += S.Q[s[k]] / 857 * 60; } for (int j = 0; j < n; j++) if (D.g[j] > 0) rg[D.reg[j]] += S.Q[j]; }
+	for (int k = 0; k < 8; k++) printf("sitio %d  %.0f/%.0f  %.0f ml/min\n", k, a[k], b[k], m[k]); for (double x : rg) tt += x; for (double x : rg) printf("%.1f ", 100 * x / tt); printf("\n"); 
+	auto dice = [&](const char* k, Sangre::FCirc& X) { const auto& u = X.ult; const auto& w = X.venas; double fl[8] = {}; for (int q = 0; q < 857; q++) { X.Uno(); for (int j = 0; j < n; j++) if (D.g[j] > 0) fl[D.reg[j]] += (X.P2[j] - X.Pv) / X.R2[j] * 60 / 857; } printf("%-22s aorta %.0f/%.0f media %.0f | VI %.0f ml FE %.0f lleno %.0f | %.2f l/min | AD %.1f VD %.0f AP %.0f/%.0f m%.0f capilar %.1f AI %.1f VDsv %.0f | flujo cerebro %.0f coraz %.0f rinon %.0f digest %.0f | util %.2f W H %.2f ef %.0f\n", k, u.sis, u.dia, u.pm, u.sv, u.fe, u.edv, u.gc, w.pra, w.pvd, w.pas, w.pad, w.pam, w.pc, w.pla, w.svd, fl[0], fl[1], fl[2], fl[3], u.pot, u.H, u.ef); };
+	Sangre::VI te; ri(te, (int)e.g.size()); int nv = 0; for (auto z : e.g) nv += z == 3 || z == 5; const int nodo = 8; int c2 = 0; for (size_t j = 0; j < te.size(); j++) if (e.g[j] == 3 || e.g[j] == 5) { int i = te[j]; while (i > nodo) i = D.p[i]; c2 += i == nodo; }
+	if (c > 2) { for (int k = 2; k < c; k++) { Sangre::FCirc X(S); X.Pv += atof(v[k]); X.Paso(25); char b[40]; snprintf(b, 40, "venas %+.1f", atof(v[k])); dice(b, X); } return 0; }
+	S.Paso(20); dice("sano", S); Sangre::FCirc X(S); X.isq = double(c2) / nv; X.grado = 1; X.Tapa(nodo); X.Paso(25); dice("infarto", X); for (double ml : { 300., 600., 1000. }) { Sangre::FCirc Y(X); Y.Pv += ml / Y.Cven; Y.Paso(20); char b[40]; snprintf(b, 40, "retiene %.0f ml", ml); dice(b, Y); } return 0; }
