@@ -1,5 +1,36 @@
 {
   "repository": "abnersasori/body-design-unreal",
+  "private": false,
+  "category_hub": "https://github.com/abnersasori/mega-proyecto",
   "release_tag": "v1.0.0",
-  "packages": []
+  "packages": [
+    {
+      "zip_name": "body-design-unreal-win64-app.zip",
+      "zip_bytes": 430181162,
+      "zip_sha256": "ca41f5caa2cf07b16f0e8922d032ae07864d5abe41621ef0aa1581cb7c9c1340",
+      "check_file": "Unreal/Salida_nueva/Windows/BodyDesign.exe",
+      "check_size": 277504
+    },
+    {
+      "zip_name": "body-design-unreal-project-content.zip",
+      "zip_bytes": 377045871,
+      "zip_sha256": "53c379fe9323f645474143fc67d3f582965931c482be6f1d8b624bcea5b3bd36",
+      "check_file": "Unreal/Content/Cuerpo3D.umap",
+      "check_size": 36725
+    },
+    {
+      "zip_name": "body-design-complemento-hemodinamica.zip",
+      "zip_bytes": 54526835,
+      "zip_sha256": "cd19fc045bb6d1675d25ab1fdf8318aacef7685825be1458634d30535f698008",
+      "check_file": "Unreal_complemento/1_instalador/vc_redist.x64.exe",
+      "check_size": 18569648
+    },
+    {
+      "zip_name": "body-design-videos-demostracion.zip",
+      "zip_bytes": 698799830,
+      "zip_sha256": "2687668c8103deb7425c7fd39420f33764b41653ac5e2b3e553ec1ca287365c4",
+      "check_file": "Videos/infarto/Un infarto, paso a paso.mp4",
+      "check_size": 375249486
+    }
+  ]
 }
