@@ -1,5 +1,6 @@
 // Vuelca un paseo a 60 por segundo: tronco, muslo/cana/pie izq y der (rad), peso en talon y punta de cada pie, fuerza de los 16 musculos (0 a 1), caido
 #include "Camina.h"
+#include <array>
 #include <cstdio>
 #include <cstdlib>
 using namespace Camina;

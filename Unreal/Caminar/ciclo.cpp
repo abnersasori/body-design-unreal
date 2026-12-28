@@ -1,5 +1,6 @@
 // Que musculo tira en cada decima del ciclo (de talon a talon), % de su fuerza, media de los pasos. ciclo pesos llega exc
 #include "Camina.h"
+#include <array>
 #include <cstdio>
 #include <cstdlib>
 using namespace Camina;
