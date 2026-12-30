@@ -8,7 +8,7 @@
 - Si a un lado le llega solo el 80 % de la orden, se cae en 2 s: 0 de 24. **[modelo]**
 - Si vuelve a practicar con esa lesión, camina otra vez: 21 de 24. No recupera su paso; encuentra otro, más lento y desigual. **[modelo]**
 - Si además pierde el control de cada músculo por separado, también vuelve, pero no aguanta mucho: 24 de 24 pruebas de 15 s, y se cae al minuto y medio o a los dos minutos y medio si se le deja seguir, porque agota la pierna buena. La pierna dañada se queda con 3 órdenes básicas en vez de 4 o 5, parecido a lo medido en personas. **[modelo]**
-- Con el 60 % de la orden no logramos que camine firme: 5 de 24. **[modelo]**
+- Con el 60 % de la orden también vuelve a caminar: 21 de 24 la mejor de tres redes. Las otras dos se caen más. **[modelo]**
 
 ## 1. Por qué caminar es tan complejo
 
@@ -72,7 +72,7 @@ Un derrame corta parte de la señal que baja del cerebro a un lado del cuerpo. E
 | 80 % y reflejos 1,5 veces, sin practicar | **0 de 24** | se cae a los 1,9 s | | |
 | 80 % y reflejos 1,5 veces, practicó | **22 de 24** | 0,66 | 0,49 / 0,38 | 2544 / 3737 |
 | Llega el 60 %, sin practicar | **0 de 24** | se cae a los 1,3 s | | |
-| Llega el 60 %, practicó | **5 de 24** | 0,80 | 0,42 / 0,26 | 570 / 3272 |
+| Llega el 60 %, practicó | **21 de 24** | 0,70 | 0,57 / 0,41 | 441 / 3807 |
 
 **La fila de control importa.** La red sana con más práctica también se cae con la lesión. Lo que salva a la otra no es haber entrenado más, sino haber entrenado con la lesión puesta.
 
@@ -98,8 +98,8 @@ En el modelo, una parte de la orden (la **mezcla**) deja de ir a cada músculo y
 | Señal | Mezcla | Sin practicar | Después de practicar | Paso izq. / der. | Sóleo izq. / der. |
 |---|---|---|---|---|---|
 | 80 % | 20 % | 0 de 24 | **24 de 24** | 0,52 / 0,39 m | 672 / 3886 N |
-| 80 % | 40 % | 0 de 24 | 13 de 24 | 0,48 / 0,38 | 2026 / 3892 |
-| 100 % | 20 % | 0 de 24 | 11 de 24 | 0,43 / 0,44 | 3321 / 4019 |
+| 80 % | 40 % | 0 de 24 | **22 de 24** | 0,55 / 0,37 | 622 / 3775 |
+| 100 % | 20 % | 0 de 24 | **24 de 24** | 0,51 / 0,59 | 3329 / 3673 |
 
 No sirve para ordenar qué daño es peor: el primer caso falló 24 de 24 en su primer entrenamiento y solo salió al partir de lo que ya sabía otra red. El resultado depende mucho de por dónde empieza a aprender.
 
@@ -109,12 +109,22 @@ No sirve para ordenar qué daño es peor: el primer caso falló 24 de 24 en su p
 |---|---|---|
 | Sana (dos redes) | 4 y 5 | 4 y 5 |
 | Solo debilidad, 80 % | 4 | 4 |
-| Con mezcla (las tres redes) | **3, 3 y 3** | 5, 5 y 5 |
+| Con mezcla (las tres redes) | **3, 3 y 4** | 5, 5 y 5 |
 | Personas, media [3] | 2,7 | 3,5 |
 
 La mezcla la pusimos nosotros, así que podía ser un resultado regalado. Lo comprobamos mezclando en el papel las órdenes de redes que caminan, sin practicar: siguen saliendo 4. Bajan a 3 al reaprender. Aun así la mezcla ya empuja en esa dirección: es un indicio, no una prueba.
 
-Con más daño (80 % y 40 %) el paso también cambia: la pierna dañada suelta el peso antes, cerca del 60 % del ciclo, y la otra carga hasta el 70 %. La rodilla dañada se dobla 42 grados al volar y la otra 61 (medias por décima de ciclo).
+Repetimos el conteo en todas las redes reentrenadas que caminan, no solo en las elegidas: las de [más abajo](#practicar-con-más-temblores) y otras tres por caso, de 30 minutos con 4 temblores. En la pierna dañada:
+
+| Caso | Redes | Órdenes básicas |
+|---|---|---|
+| 80 % y mezcla 40 % | 5 | 2, 2, 2, 3 y 3 |
+| 100 % y mezcla 20 % | 9 | 3 en seis; 4, 5 y 5 en las otras |
+| 60 % sin mezcla | 9 | 3 en una; 4 o 5 en las otras ocho |
+
+Con mezcla bajan a 3 o menos 11 de 14 redes; sin ella, 1 de 9. La tendencia se repite, pero una sola red puede salirse de ella.
+
+Con más daño (80 % y 40 %) el paso también cambia: la pierna dañada suelta el peso antes, cerca del 60 % del ciclo, y la otra carga hasta el 70 %. La rodilla dañada se dobla 39 grados al volar y la otra 61 (medias por décima de ciclo).
 
 ### Cuánto aguanta sin parar
 
@@ -138,9 +148,36 @@ La comparación no es exacta: el modelo anda a 0,65 m/s, casi la mitad de rápid
 
 **Lo que no funcionó.** Reentrenarlo 45 minutos con la puntuación corregida dio una red peor (25 a 95 s). Solo hubo 31 generaciones, y la de mejor nota caía a los 4 a 15 s en pruebas nuevas: se había aprendido las 4 pruebas del entrenamiento.
 
+**Los otros tres casos.** 8 intentos de hasta 300 s, con cansancio. Ninguno llega a los 300:
+
+| Caso | Red anterior | Red nueva |
+|---|---|---|
+| 60 % | 2 a 39 s | 8 a 237 s |
+| 80 % y mezcla 40 % | 5 a 33 s | 5 a 137 s |
+| 100 % y mezcla 20 % | 10 a 38 s | 57 a 246 s |
+
+### Practicar con más temblores
+
+Para ver si aprenderse las 4 pruebas era el problema, entrenamos cada caso con 4 y con 16 temblores: tres semillas, 45 minutos cada una, el mismo punto de partida (`sano_largo.txt`) y la puntuación corregida. Cuántas de 200 pruebas nuevas de 30 s aguanta cada red **[modelo]**:
+
+| Caso | Red anterior | Con 4 temblores | Con 16 temblores |
+|---|---|---|---|
+| 60 % | 36 | 43, 126 y 45 | 72, **187** y 40 |
+| 80 % y mezcla 40 % | 46 | 0, 0 y 95 | 0, 0 y **167** |
+| 100 % y mezcla 20 % | 31 | 140, 129 y 126 | 197, 194 y **199** |
+
+- Con 16 sale mejor en 6 de las 9 parejas, empata en 2 (las dos se caen siempre) y pierde en 1. Donde más se nota es en el tercer caso.
+- El tiempo fue el mismo, así que con 16 hubo menos generaciones, a veces la mitad. Aun así salió mejor.
+- Con el 60 % el resultado sigue dependiendo de la semilla.
+- Con el 80 % y mezcla del 40 % fallan dos de tres semillas, con 4 y con 16. Más temblores no lo arregla y no sabemos la causa.
+- En `pesos/` están las marcadas en negrita. Como se eligieron con esas mismas pruebas, las medimos en otras 200 que no se habían usado: 184, 154 y 200. Las anteriores, en esas mismas: 43, 46 y 38.
+- La red anterior y las nuevas no se diferencian solo en los temblores: también cambian la puntuación, el punto de partida y las horas. No sabemos cuánto aporta cada cosa.
+
+Los números cambian de una computadora a otra: la red anterior del tercer caso aguanta 12, 11 o 17 de 24 según dónde se mida. Compara siempre en la misma.
+
 ### Un fallo nuestro en la puntuación
 
-Hasta el 27 de diciembre, caerse al final de la prueba puntuaba mejor que no caerse. Está corregido, pero **todas las redes de este documento salvo `sano_largo.txt` se entrenaron con ese fallo**. Los casos que salieron mal (60 % de señal, y las mezclas de 13 y 11 de 24) pueden mejorar al repetirlos. No los tomes como el límite de la recuperación.
+Hasta el 27 de diciembre, caerse al final de la prueba puntuaba mejor que no caerse. Está corregido, pero de las redes de este documento **solo `sano_largo.txt`, `g60`, `n40` e `y20` se entrenaron sin ese fallo**. Los tres últimos eran los casos que habían salido mal, y mejoraron al repetirlos. Tampoco los tomes como el límite de la recuperación.
 
 ## 4. Comparado con personas
 
@@ -150,7 +187,7 @@ Hasta el 27 de diciembre, caerse al final de la prueba puntuaba mejor que no cae
 | La velocidad baja y el paso se vuelve desigual. [3] | **Sí** |
 | Un reflejo exagerado en recto o vastos puede dejar la rodilla rígida (también es una simulación). [4] | No probado por separado |
 | Las piernas sanas suelen necesitar 4 órdenes básicas: el 55 % necesitó 4 y el 37,5 % necesitó 3. [3] | **Parecido**: 4 o 5 según la red |
-| En la pierna afectada esas órdenes se mezclan: el 45 % necesitó 2 y el 36 % necesitó 3. [3] | Con solo debilidad, **no**. Con control por grupos, **sí**: 3 |
+| En la pierna afectada esas órdenes se mezclan: el 45 % necesitó 2 y el 36 % necesitó 3. [3] | Con solo debilidad, **no**. Con control por grupos, **a menudo**: 3 o menos en 11 de 14 redes |
 | El 95 % llegó a su mejor marcha en 11 semanas (804 pacientes; dato leído solo en un resumen). [5] | No se puede comparar: el modelo no tiene semanas |
 
 Que las órdenes se mezclen no sale de debilitar la señal. Hizo falta quitar el control por separado.
@@ -163,15 +200,15 @@ Que las órdenes se mezclen no sale de debilitar la señal. Hizo falta quitar el
 - Casi no usa el gemelo ni los vastos, que en una persona sí trabajan.
 - El pie vuela con la punta caída (hasta 30 grados).
 - El sóleo empuja hacia el 65 % del ciclo, tarde para una persona.
-- Cada caso viene de un solo entrenamiento. Otro podría encontrar un paso distinto.
+- El 60 % y las mezclas de 80/40 y 100/20 muestran la mejor de tres redes, no la típica. Los demás casos vienen de un solo entrenamiento. Otro podría encontrar un paso distinto.
 - La red sana aún se cae en 2 de cada 24 pruebas. Que un caso con derrame saque 24 de 24 no significa que camine mejor: entrenó más.
 
 ## 6. Lo que sigue
 
-1. Repetir cada derrame con varios entrenamientos, para saber qué es del daño y qué es suerte.
+1. Repetir con varios entrenamientos los casos que faltan (80 %, 80 % con reflejos exagerados, y 80 % con mezcla del 20 %), y averiguar por qué el 80 % con mezcla del 40 % falla en dos de tres.
 2. Subir la señal poco a poco mientras practica, como una recuperación por semanas.
 3. Que use gemelo y vastos, y que levante la punta del pie.
-4. Repetir los entrenamientos con derrame con la puntuación corregida, más pruebas por red y más horas, para que reparta mejor el esfuerzo entre las dos piernas.
+4. Entrenar con derrame y músculos cansados, para que reparta mejor el esfuerzo entre las dos piernas.
 
 Ya está en la app: modo Cuerpo, panel Caminar.
 
@@ -195,6 +232,10 @@ Usa `Esqueleto.h` y `Musculo.h` de `Source/BodyDesign`. Se compila con `g++ -O3 
 | `talones.txt` | la que andaba de talones |
 
 Ejemplo: `mide pesos/r80.txt.media 15 24 .8 1` (pesos, segundos, pruebas, orden que llega, reflejo). Un número más al final es la mezcla.
+
+Las tres redes nuevas salen de `entrena semilla 9 2700 15 .1 salida.txt pesos/sano_largo.txt 16 llega 1 1 mezcla`, con semilla 12 para `g60` y 13 para `n40` e `y20`; aquí se guarda `salida.txt.media`. El límite es de tiempo, así que otra computadora hará más o menos generaciones y no dará la misma red (aquí fueron 569, 614 y 373).
+
+`aguanta` acepta al final la orden que llega y la mezcla: `aguanta y20 pesos/y20.txt.media 0 8 300 1 .2`.
 
 El video `caminando.mp4` lo dibuja `video.py`, sin abrir ventana, con los paseos que saca `pista.cpp`. Su tercera parte es el caso del 80 % con mezcla del 20 %.
 
