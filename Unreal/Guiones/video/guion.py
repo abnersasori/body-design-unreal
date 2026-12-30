@@ -35,4 +35,4 @@ for k in [q for q, _ in V] + ['m6s']:
     if solo and k not in solo: continue
     t = T[k]; a = t.get('a', (0, 0)); L.append(dict(n=k, d=f or round(dur(k[:2]) + .55, 3), r=t.get('r', .4), a0=a[0], a1=a[1], ret=t.get('ret', 0), sang='ang' in t, ang='ang' in t, glob=False, c0=t['c'][0], c1=t['c'][1], e=t['e'], pts=t.get('pts', []), at=t.get('at', 0)))
 S = D + ('/prueba' if f else '/tomas'); os.makedirs(S, exist_ok=True)
-json.dump(dict(salida=S, ffmpeg='ffmpeg/bin/ffmpeg.exe', tomas=L), open(D + '/tomas.json', 'w')); print(len(L), 'tomas', round(sum(t['d'] for t in L), 1), 's')
+json.dump(dict(salida=S, ffmpeg='C:/ffmpeg/ffmpeg-2025-10-12-git-0bc54cddb1-essentials_build/bin/ffmpeg.exe', tomas=L), open(D + '/tomas.json', 'w')); print(len(L), 'tomas', round(sum(t['d'] for t in L), 1), 's')

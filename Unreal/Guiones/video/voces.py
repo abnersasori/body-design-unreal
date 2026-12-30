@@ -1,5 +1,5 @@
 import json, os, subprocess, sys, wave
-D = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/') + '/v'; P = '@BODY_DESIGN_ROOT@/Programas/voz'
+D = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/') + '/v'; P = '@BODY_DESIGN_ASTRA_ROOT@'
 V = [
  ('h1', 'Este es un cuerpo humano a tamaño real, parado en un estacionamiento. Lo voy a ir abriendo. Hoy vamos a seguir un infarto: qué lo causa, qué le hace al corazón, y cómo termina afectando al pulmón y al riñón.'),
  ('h2', 'El corazón es una bomba. En cada latido expulsa setenta y un mililitros de sangre, y sube la presión hasta ciento veinticuatro. Mira el destello amarillo: es la electricidad que le ordena apretar.'),

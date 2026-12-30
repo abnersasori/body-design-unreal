@@ -1,0 +1,22 @@
+const S=document.getElementById('SALIDA'),$=i=>document.getElementById(i),di=t=>S.textContent+=t+' // ';
+addEventListener('error',e=>di('ERROR '+e.message));addEventListener('unhandledrejection',e=>di('RECHAZO '+e.reason));
+const esp=(f,n=5000)=>new Promise(async(ok,no)=>{for(let k=0;k<n;k++){if(f())return ok();await new Promise(r=>setTimeout(r,20))}no(new Error('tarde'))});
+await esp(()=>window.READY===true);
+const V=window.V,dib=()=>V.ALL.filter(p=>/leaflet of (mitral|tricuspid)/i.test(p.en)&&V.O.viscera.vis.some(v=>v[1]===p)).length;
+$('mlat').click();await esp(()=>V.ab);await new Promise(r=>setTimeout(r,1500));
+di('LATIDO: valvas nuevas '+V.VLV.o.visible+', valvas viejas dibujadas '+dib());
+$('lvv').click();await new Promise(r=>setTimeout(r,400));
+di('con el botón en "del atlas": nuevas '+V.VLV.o.visible+', viejas dibujadas '+dib());
+$('lvv').click();await new Promise(r=>setTimeout(r,400));
+$('mreal').click();await new Promise(r=>setTimeout(r,900));
+di('CUERPO REAL: nuevas '+V.VLV.o.visible+', viejas dibujadas '+dib());
+$('msan').click();await new Promise(r=>setTimeout(r,1200));
+di('SANGRE: nuevas '+V.VLV.o.visible+', viejas '+dib());
+$('mray').click();await new Promise(r=>setTimeout(r,900));di('RAYOS X: nuevas '+V.VLV.o.visible+', viejas '+dib());
+$('mlat').click();await esp(()=>V.ab);await new Promise(r=>setTimeout(r,2500));
+const m=[];for(let k=0;k<240;k++){m.push([V.ab[0],V.qm,V.qa]);await new Promise(r=>setTimeout(r,17))}
+const pr=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(2):'-';
+di('abierta mientras entra sangre: '+pr(m.filter(x=>x[1]>1e-4).map(x=>x[0]))+' ('+m.filter(x=>x[1]>1e-4).length+' medidas)');
+di('mientras expulsa: '+pr(m.filter(x=>x[2]>1e-4).map(x=>x[0]))+' ('+m.filter(x=>x[2]>1e-4).length+')');
+di('¿abierta alguna vez expulsando? '+(m.filter(x=>x[2]>1e-4).some(x=>x[0]>.15)?'SÍ, mal':'no'));
+di('FIN');document.title='L';

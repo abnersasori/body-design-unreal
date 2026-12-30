@@ -4,6 +4,15 @@
 
 Simulador anatómico, cardiovascular y biomecánico humano en tiempo real construido sobre **Unreal Engine 5.9 (C++ / DirectX 12 / Shader Model 6)** acompañado de un solucionador numérico propio en C++/Python para flujo sanguíneo intracavitario ventricular (comparación fisiológica **corazón sano vs. infarto agudo de miocardio**), cinemática y costo metabólico de marcha humana (`Camina.h` / `CaminaPesos.h`), disección multicapa de sistemas anatómicos, laboratorio electrofisiológico (`visor/lab.js`) y buscador semántico offline por grafo anatómico (`ONNX`).
 
+
+> **Rama hermana ampliada**: Ver también [**Body Design ASTRA (`abnersasori/body-design-astra`)**](https://github.com/abnersasori/body-design-astra) (integración *Todo-en-1* con patología, farmacología molecular, síntesis de proteínas y módulo quirúrgico de Bypass Coronario por grafo de dependencias).
+
+![Atlas anatómico 3D completo en Unreal Engine 5.9](docs/imagenes/01_cuerpo_completo_sistemas.png)
+
+| Hemodinámica Ventricular Sana | Flujo Intracavitario en Infarto | Comparación Anatómica de Corazones | Biomecánica de la Marcha |
+|---|---|---|---|
+| ![Corazón sano](docs/imagenes/02_hemodinamica_corazon_sano.png) | ![Infarto](docs/imagenes/03_flujo_intracavitario_infarto.png) | ![Tres corazones](docs/imagenes/04_comparacion_tres_corazones_corte.png) | ![Marcha](docs/imagenes/05_marcha_biomecanica_y_costo_metabolico.png) |
+
 ---
 
 ## Qué Incluye Esta Solución (100% Auto-Contenida y Reconstruible)

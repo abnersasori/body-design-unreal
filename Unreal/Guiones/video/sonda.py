@@ -1,5 +1,5 @@
 # Camino de la sonda de Forssmann por las venas del modelo: codo izquierdo -> aurícula derecha. Escribe sonda.json (cm, ejes de Unreal)
-import sys, json, struct, heapq; sys.path.insert(0, '@BODY_DESIGN_ROOT@/Unreal_complemento/site-packages'); import numpy as np
+import sys, json, struct, heapq; sys.path.insert(0, '@USER_HOME@/AppData/Local'); import numpy as np
 d = open('@BODY_DESIGN_ROOT@/Unreal/Fuente/vena.glb', 'rb').read(); m = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + m]); o = 28 + m
 def lee(a):
     a = j['accessors'][a]; v = j['bufferViews'][a['bufferView']]; n = {'VEC3': 3, 'VEC2': 2, 'SCALAR': 1, 'VEC4': 4}[a['type']]; t = {5126: '<f4', 5125: '<u4', 5123: '<u2', 5121: 'u1'}[a['componentType']]

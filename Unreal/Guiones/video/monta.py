@@ -1,9 +1,9 @@
 # Montaje: python monta.py toma [toma...]  |  --ojo toma:seg ... (hoja de cuadros)
 import sys, os, csv, json, wave, struct, subprocess, numpy as np
-sys.path.insert(0, '@BODY_DESIGN_ROOT@/Unreal_complemento/site-packages')
+sys.path.insert(0, '@USER_HOME@/AppData/Local')
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from voces import V, dur
-D = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/'); FF = 'ffmpeg/bin/ffmpeg.exe'; NW = subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS
+D = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/'); FF = 'C:/ffmpeg/ffmpeg-2025-10-12-git-0bc54cddb1-essentials_build/bin/ffmpeg.exe'; NW = subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS
 TX = dict(V); W3, H, W = 1304, 1080, 1920; F0 = 'C:/Windows/Fonts/'; _f = {}
 def fo(s, b=0):
     if (s, b) not in _f: _f[s, b] = ImageFont.truetype(F0 + ('segoeuib.ttf' if b else 'segoeui.ttf'), s)

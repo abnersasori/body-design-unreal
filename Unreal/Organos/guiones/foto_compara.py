@@ -36,9 +36,9 @@ def foto(S,dir,cen,ancho,p):
         l=bpy.data.lights.new('s','SUN');l.energy=e;l.angle=g;o=bpy.data.objects.new('s',l);S.collection.objects.link(o);o.rotation_euler=(x*q[0]+y*q[1]+z*q[2]).to_track_quat('Z','Y').to_euler()
     di('pinta');S.render.filepath=os.path.abspath(p);bpy.ops.render.render(write_still=True)
 if que=='corte':
-    S=esc();ta=[mat((.78,.38,.32)),mat((.62,.30,.36))];pa=[mat((.36,.06,.045)),mat((.40,.10,.11))]
+    S=esc();ta=[mat((.50,.17,.13)),mat((.40,.15,.20))];pa=[mat((.36,.06,.045)),mat((.40,.10,.11))]
     for k,i in(('pared_ventriculo',0),('pared_auricula_izq',1),('pared_auricula_der',1)): pon(S,*lee(k),pa[i],True,ta[i])
-    foto(S,n,c+L*1.6+r*1.2,15.5,sal+'_corte.png')
+    foto(S,n,c+L*1.3+r*1.2,16.5,sal+'_corte.png')
     sys.exit()
 v,f=lee('cavidad_vi');vv=np.array(v);ok=np.isfinite(Z['G']);p,G=Z['p'][ok],Z['G'][ok]
 t=np.empty(len(vv))
@@ -46,4 +46,4 @@ for i in range(0,len(vv),500): D=((vv[i:i+500,None]-p[None])**2).sum(2);w=np.exp
 esca=np.array([[.03,.06,.35],[.02,.35,.65],[.10,.60,.35],[.95,.75,.08],[.70,.05,.03]]);u=np.clip((t-4)/8,0,1)*4;i=np.minimum(np.nan_to_num(u).astype(int),3);C=esca[i]+(np.nan_to_num(u)-i)[:,None]*(esca[i+1]-esca[i]);C[~np.isfinite(t)]=(.25,.25,.25)
 for nm,dr in(('lat',-r+n*.25),('tab',r+n*.25)):
     if nm!=que: continue
-    S=esc();me=pon(S,v,f,mat(None,.6));a=me.color_attributes.new('c','FLOAT_COLOR','POINT');a.data.foreach_set('color',np.c_[C,np.ones(len(C))].astype('f').ravel());foto(S,dr,c,11.5,sal+'_%s.png'%nm)
+    S=esc();me=pon(S,v,f,mat(None,.6));a=me.color_attributes.new('c','FLOAT_COLOR','POINT');a.data.foreach_set('color',np.c_[C,np.ones(len(C))].astype('f').ravel());foto(S,dr,c,12.6,sal+'_%s.png'%nm)

@@ -7,7 +7,7 @@
 - Una red pequeña (38 pesos) aprendió a caminar con 16 músculos, sin movimiento grabado y sin reloj. Aguanta 15 s en 22 de 24 pruebas, a 0,71 m/s. **[modelo]**
 - Si a un lado le llega solo el 80 % de la orden, se cae en 2 s: 0 de 24. **[modelo]**
 - Si vuelve a practicar con esa lesión, camina otra vez: 21 de 24. No recupera su paso; encuentra otro, más lento y desigual. **[modelo]**
-- Si además pierde el control de cada músculo por separado, también vuelve, pero no aguanta mucho: 24 de 24 pruebas de 15 s, y se cae entre los 27 y los 45 s si se le deja seguir. La pierna dañada se queda con 3 órdenes básicas en vez de 4 o 5, parecido a lo medido en personas. **[modelo]**
+- Si además pierde el control de cada músculo por separado, también vuelve, pero no aguanta mucho: 24 de 24 pruebas de 15 s, y se cae al minuto y medio o a los dos minutos y medio si se le deja seguir, porque agota la pierna buena. La pierna dañada se queda con 3 órdenes básicas en vez de 4 o 5, parecido a lo medido en personas. **[modelo]**
 - Con el 60 % de la orden no logramos que camine firme: 5 de 24. **[modelo]**
 
 ## 1. Por qué caminar es tan complejo
@@ -118,18 +118,25 @@ Con más daño (80 % y 40 %) el paso también cambia: la pierna dañada suelta e
 
 ### Cuánto aguanta sin parar
 
-Todo lo anterior son paseos de 15 s. Al dejarlo seguir, se cae antes de lo que se caería nadie:
+Todo lo anterior son paseos de 15 s. Al dejarlo seguir **[modelo]**:
 
-| Paso (el de la app) | Aguanta, según el intento |
-|---|---|
-| Sano, `sano_largo.txt` | 105 a 141 s (6 intentos) |
-| Recuperado, `n20.txt.media` | 27 a 45 s (8 intentos) |
-| Derrame sin practicar, con los pesos sanos | 1 s (6 intentos) |
+| Paso (el de la app) | Con el gasto viejo | Con el gasto corregido |
+|---|---|---|
+| Sano, `sano_largo.txt` | 105 a 141 s | más de 900 s (4 de 4; ahí se paró la prueba) |
+| Recuperado, `n20.txt.media` | 27 a 45 s | 89 a 164 s (8 intentos) |
+| Derrame sin practicar, con los pesos sanos | 1 s | 1 s (4 intentos) |
 
-El cansancio es la causa principal: con la fuerza fija, 6 de 8 paseos aguantan 180 s. Hay dos partes:
+**Qué estaba mal.** El modelo gastaba 5,7 J por kilo y metro. En personas sanas se miden 2,4 ± 0,4 netos, a 1,2 m/s ([Das Gupta 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6620279)). Tres ajustes, solo al caminar, en `Camina.h`:
 
-- **La red** aprendió con músculos frescos y no sabe compensar cuando el psoas pierde fuerza.
-- **La energía** del modelo gasta de más. Juntaba lactato a paso tranquilo, y le pusimos un umbral: solo se junta si falta más de la mitad de la reserva rápida. Está supuesto, y aun así el psoas se agota en dos minutos. En una persona sana no pasa.
+- `precio = 0,5`: lo que cuesta tirar. Ajustado para que el total dé 2,5.
+- `alarga = 0,3`: lo que cuesta mientras la fibra se estira frenando. **Supuesto**: no pudimos leer los artículos que lo miden.
+- `calma = 0,5`: solo se junta lactato si falta más de la mitad de la reserva rápida. **Supuesto.**
+
+La comparación no es exacta: el modelo anda a 0,65 m/s, casi la mitad de rápido, y solo cuenta los músculos de las piernas.
+
+**Por qué el recuperado sí se cansa.** Se le agota la pierna buena. La activación media de su psoas es del 59 %, contra el 29 % en la pierna dañada, porque compensa. A los 110 s es el único músculo que ha perdido fuerza (10 %). Gasta 3,3 J por kilo y metro, un tercio más que el sano.
+
+**Lo que no funcionó.** Reentrenarlo 45 minutos con la puntuación corregida dio una red peor (25 a 95 s). Solo hubo 31 generaciones, y la de mejor nota caía a los 4 a 15 s en pruebas nuevas: se había aprendido las 4 pruebas del entrenamiento.
 
 ### Un fallo nuestro en la puntuación
 
@@ -164,13 +171,13 @@ Que las órdenes se mezclen no sale de debilitar la señal. Hizo falta quitar el
 1. Repetir cada derrame con varios entrenamientos, para saber qué es del daño y qué es suerte.
 2. Subir la señal poco a poco mientras practica, como una recuperación por semanas.
 3. Que use gemelo y vastos, y que levante la punta del pie.
-4. Que aguante sin parar: rehacer el gasto de energía al caminar y repetir los entrenamientos con la puntuación corregida.
+4. Repetir los entrenamientos con derrame con la puntuación corregida, más pruebas por red y más horas, para que reparta mejor el esfuerzo entre las dos piernas.
 
 Ya está en la app: modo Cuerpo, panel Caminar.
 
 ## 7. Repetirlo
 
-La red, `Camina.h`, vive en `Source/BodyDesign`, para que la app y estas pruebas usen la misma. En esta carpeta: `aguanta.cpp` (cuánto camina sin parar), `pesos.py` (pasa los pesos a la app), `entrena.cpp`, `mide.cpp` (las tablas), `ciclo.cpp` (el calendario), `vuelca.cpp` y `nmf.py` (contar órdenes), y `pesos/`.
+La red, `Camina.h`, vive en `Source/BodyDesign`, para que la app y estas pruebas usen la misma. En esta carpeta: `aguanta.cpp` (cuánto camina sin parar), `gasto.cpp` (la energía de cada músculo), `pesos.py` (pasa los pesos a la app), `entrena.cpp`, `mide.cpp` (las tablas), `ciclo.cpp` (el calendario), `vuelca.cpp` y `nmf.py` (contar órdenes), y `pesos/`.
 
 Usa `Esqueleto.h` y `Musculo.h` de `Source/BodyDesign`. Se compila con `g++ -O3 -march=native -std=c++17 -static -I. -I../Source/BodyDesign`; a `ciclo.cpp` se le añade `-include array`.
 

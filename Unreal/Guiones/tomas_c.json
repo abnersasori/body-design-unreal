@@ -1,6 +1,6 @@
 {
- "salida": "@BODY_DESIGN_ROOT@/Unreal_complemento/3_origen_modelos",
- "ffmpeg": "ffmpeg/bin/ffmpeg.exe",
+ "salida": "@USER_HOME@/AppData/Local",
+ "ffmpeg": "C:/ffmpeg/ffmpeg-2025-10-12-git-0bc54cddb1-essentials_build/bin/ffmpeg.exe",
  "tomas": [
   {
    "n": "b3",
