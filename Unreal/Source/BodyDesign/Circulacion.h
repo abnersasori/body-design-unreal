@@ -70,7 +70,26 @@ public:
 	// Caminar: la red manda los 16 músculos de las piernas. 0 quieto, 1 sano, 2 derrame sin practicar, 3 derrame después de practicar
 	UFUNCTION(BlueprintCallable, Category = Body) void PonMarcha(int32 Cual);
 	UFUNCTION(BlueprintCallable, Category = Body) int32 QueMarcha();
+	// Modo Estudiar (Estudio.cpp): el recorrido guiado
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Body) TArray<TObjectPtr<UObject>> EstudioActivos;   // esfera de guía, cilindro, esfera, material de guía, material de filamento
+	UFUNCTION(BlueprintCallable, Category = Body) bool EstudioPide();
+	UFUNCTION(BlueprintCallable, Category = Body) void EstudioEntra();
+	UFUNCTION(BlueprintCallable, Category = Body) void EstudioSale();
+	UFUNCTION(BlueprintCallable, Category = Body) bool EstudioFuera();
+	UFUNCTION(BlueprintCallable, Category = Body) int32 EstudioPieza(int32 Pieza);
+	UFUNCTION(BlueprintCallable, Category = Body) bool EstudioCortado(FVector Punto);
+	UFUNCTION(BlueprintCallable, Category = Body) bool EstudioSobre(double X, double Y);
+	UFUNCTION(BlueprintCallable, Category = Body) int32 EstudioToca(double Giro);
+	UFUNCTION(BlueprintCallable, Category = Body) FVector EstudioCam(int32 Cual);
+	UFUNCTION(BlueprintCallable, Category = Body) void EstudioDibuja(AHUD* Hud, UFont* Letra, UFont* Grande, double Esc, double RatonX, double RatonY, bool Clic, int32 Elegida);
 private:
+	struct FEEt { FString t; FVector p; bool late; }; struct FERuta { int32 col = 0; TArray<FVector> p; TArray<double> a; TArray<TCHAR> f; }; struct FEPes { TArray<FString> txt, ref; TArray<int32> dat; int32 cur = -1, fal = -1; }; struct FEGuia { int32 r; double u, f, h; };
+	struct FEPaso { FString t, q, r; int32 col = 0, modo = 0, mundo = 0; bool valv = false; TArray<double> cam, corte, vuela; TMap<int32, uint8> es; TArray<FEEt> et; TArray<FERuta> ru; TArray<FEPes> pes; };
+	static constexpr int EB = 240, EC_N = 10; double EFas[EC_N][EB] = {}; bool EHay[EB] = {}; int32 EBin = -1; double EZ[4] = {};
+	TArray<FEPaso> EP; TArray<FString> ENom, ELla, EPal, EAnt; TArray<int32> ESis, EPalP, EPieza, ERes, ETie, EVec; TArray<double> ECen, ETam; TArray<FEGuia> EGp; TArray<FIntVector> EHis, EFot; TArray<FVector2D> EGr, EFi; TArray<uint8> ECab, ETro;
+	int32 EK = -1, ETab = 0, EAis = -1, ESig = -1, ECambio = 0, EAntF = -1, EVecP = -1, EFk = 0, EFn = 0; bool EDentro = false, EVer = false, EAbre = false, ERot = true, EAuto = false, EFuera = false, EFx = false; double EVue = 0, EDis = 40, EYaw = 0, EPit = 0, EAb = 0, ERap = 0, EAuT = 0, EPla = 0, EU = 1, EPhi = 0, EFt = 0, EFs = 0; FVector ECam = FVector::ZeroVector; FVector2D EW = FVector2D(1600, 900); FVector4 EC = FVector4(0, 0, 0, 1), EPl = FVector4(0, 0, 0, 1); FString EBus;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> EMun; UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> EGui; UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> ECil; UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> EBol;
+	void EstudioLee(); void EstudioPaso(double q, float Dt); double EVal(int32 c) const; FString EDato(int32 c, FString& Nombre) const; bool EFalla(int32 c); void EPon(int32 c, bool on); void EVa(int32 p, bool guarda); void EAplica(int32 cambio); void EAisla(int32 p); void EGuias(double q, bool ver); void EFilam(double sl, bool ver); void ETeclas(class APlayerController* PC); void ECurva(AHUD* H, UFont* F, double x, double y, double w, double h, int32 g);
 	bool Lee(); void SubeImpulso(); void SubeNodos(); void MueveGlobulos(double q, const FVector& Ojo, double MetrosPorPixel); int32 Celda(double x, double y, double z) const; FVector Late(FVector v) const; int32 MedioDe(int32 Pieza) const;
 	Sangre::FRed Red; Sangre::FCirc Ci; Musculo::FPierna Pi; Combustible::FEnlace Co;
 	// El cuerpo entero tiene su propio reparto de combustible: la pantorrilla de Pi y la de Pn son el mismo músculo,

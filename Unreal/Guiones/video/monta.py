@@ -1,6 +1,6 @@
 # Montaje: python monta.py toma [toma...]  |  --ojo toma:seg ... (hoja de cuadros)
 import sys, os, csv, json, wave, struct, subprocess, numpy as np
-sys.path.insert(0, '@USER_HOME@/AppData/Local')
+sys.path.insert(0, '%USERPROFILE%/AppData/Local/Temp/claude/s/142530605703/scratchpad/pl')
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from voces import V, dur
 D = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/'); FF = 'C:/ffmpeg/ffmpeg-2025-10-12-git-0bc54cddb1-essentials_build/bin/ffmpeg.exe'; NW = subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS

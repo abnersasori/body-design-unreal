@@ -1,5 +1,5 @@
 {
- "salida": "@USER_HOME@/AppData/Local",
+ "salida": "%USERPROFILE%/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/scratch-workspaces/8cd0670e-1ce6-4f9c-8867-41ded2f364a0/abd69b4a-c518-41e6-9b0d-1a56c52a7a2b/scratch-2026-12-24-14996d/work/video/tomas_c",
  "ffmpeg": "C:/ffmpeg/ffmpeg-2025-10-12-git-0bc54cddb1-essentials_build/bin/ffmpeg.exe",
  "tomas": [
   {

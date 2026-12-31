@@ -13,10 +13,10 @@
     },
     {
       "zip_name": "body-design-unreal-project-content.zip",
-      "zip_bytes": 574888151,
-      "zip_sha256": "8dd425a1a877e520dd16328b2c8835b2f1ba53fd580621eb5c978cef77dc3b54",
-      "check_file": "Unreal/Content/Visor/BP_Visor.uasset",
-      "check_size": 10855285
+      "zip_bytes": 588839227,
+      "zip_sha256": "d080784396f0395f93f4b93e0174598a8cef514a19f980ff5846b946034618b4",
+      "check_file": "Unreal/Estudio/dentro.glb",
+      "check_size": 27731520
     },
     {
       "zip_name": "body-design-complemento-hemodinamica.zip",

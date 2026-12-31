@@ -21,8 +21,21 @@ def inicio():
     HOMB = 60.0
     CODO = 90.0
     PESO = 5.0
+    if ue('Circulacion.EstudioPide', 'bool', self_=SA):
+        estudia()
     recalcula()
     LISTO = True
+
+def estudia():
+    MODO = 6
+    SOLO = -1
+    SEL = -1
+    GHO = 0.1
+    ELE = 0
+    HAYE = 0
+    VEL = 0.25
+    ue('Circulacion.EstudioEntra', self_=SA)
+    SUCIO = True
 
 def toma(m_q):
     with ue('cast StaticMeshComponent', Object=ue('Actor.K2_GetRootComponent', 'comp', self_=AAS[0])) as (AsStaticMeshComponent, SMC): pass
@@ -35,6 +48,8 @@ def recalcula():
     for i in range(0, NP):
         if HID[i] == 1 and MODO != 5:
             ES[i] = 0
+        elif MODO == 6:
+            ES[i] = ue('Circulacion.EstudioPieza', 'int', self_=SA, Pieza=i)
         elif MODO == 0 or MODO == 5:
             ES[i] = CAP[TEJ[i]]
         elif MODO == 2:
@@ -64,16 +79,16 @@ def pinta():
         if i < NP:
             q = ES[i]
         if q != ES[a]:
-            ue('Canvas.K2_DrawTexture', self_=CV, RenderTexture=BLA, ScreenPosition=vec2(a, 0), ScreenSize=vec2(i - a, 1), RenderColor=color(1.0 if ES[a] == 1 else 0.0, 1.0 if ES[a] == 3 else (GHO if ES[a] == 2 else 0.0), 0.0, 1.0), BlendMode=crudo('BLEND_Opaque'))
+            ue('Canvas.K2_DrawTexture', self_=CV, RenderTexture=BLA, ScreenPosition=vec2(a, 0), ScreenSize=vec2(i - a, 1), RenderColor=color(1.0 if ES[a] == 1 else (0.6 if ES[a] == 4 else 0.0), 1.0 if ES[a] == 3 else (GHO if ES[a] == 2 else 0.0), 0.0, 1.0), BlendMode=crudo('BLEND_Opaque'))
             a = i
     if SEL >= 0:
-        ue('Canvas.K2_DrawTexture', self_=CV, RenderTexture=BLA, ScreenPosition=vec2(SEL, 0), ScreenSize=vec2(1, 1), RenderColor=color(1.0 if ES[SEL] == 1 else 0.0, 1.0 if ES[SEL] == 3 else (GHO if ES[SEL] == 2 else 0.0), 1.0, 1.0), BlendMode=crudo('BLEND_Opaque'))
+        ue('Canvas.K2_DrawTexture', self_=CV, RenderTexture=BLA, ScreenPosition=vec2(SEL, 0), ScreenSize=vec2(1, 1), RenderColor=color(1.0 if ES[SEL] == 1 else (0.6 if ES[SEL] == 4 else 0.0), 1.0 if ES[SEL] == 3 else (GHO if ES[SEL] == 2 else 0.0), 1.0, 1.0), BlendMode=crudo('BLEND_Opaque'))
     ue('KismetRenderingLibrary.EndDrawCanvasToRenderTarget', Context=CX)
     for i in range(0, 10):
         n1 = 0
         n2 = 0
         for j in range(S0[i], S0[i] + SN[i]):
-            if ES[j] == 1:
+            if ES[j] == 1 or ES[j] == 4:
                 n1 += 1
             elif ES[j] > 1:
                 n2 += 1
@@ -88,7 +103,7 @@ def pinta():
             ue('PrimitiveComponent.SetMaterial', self_=SOL[i], ElementIndex=0, Material=MCU[i])
         elif MODO == 5 and TIR == 2:
             ue('PrimitiveComponent.SetMaterial', self_=SOL[i], ElementIndex=0, Material=MCA[i])
-        elif n1 == SN[i]:
+        elif n1 == SN[i] and MODO != 6:
             ue('PrimitiveComponent.SetMaterial', self_=SOL[i], ElementIndex=0, Material=MO[i])
         else:
             ue('PrimitiveComponent.SetMaterial', self_=SOL[i], ElementIndex=0, Material=MM[i])
@@ -107,10 +122,11 @@ def busca():
             with ue('GameplayStatics.FindCollisionUV', Hit=HIT, UVChannel=0) as (UV, UV0): pass
             q = redondea(UV0.x)
             if q >= 0 and q < NP:
-                if ES[q] == 1 or ES[q] == 3:
-                    HAL = q
+                if ES[q] == 1 or ES[q] == 3 or ES[q] == 4:
                     HP = ue('GameplayStatics.BreakHitResult', 'vec', 'Location', Hit=HIT)
-                    n1 = 1000
+                    if MODO != 6 or ES[q] != 1 or not ue('Circulacion.EstudioCortado', 'bool', self_=SA, Punto=HP):
+                        HAL = q
+                        n1 = 1000
             P0 = ue('GameplayStatics.BreakHitResult', 'vec', 'Location', Hit=HIT) + P1 * 0.01
         else:
             n1 = 1000
@@ -191,7 +207,7 @@ def tic(d_DeltaSeconds):
         DY = MY2 - MY
         MX = MX2
         MY = MY2
-        SOBRE = MX < PW or (SEL >= 0 and MX < PW + 410.0 * U and MY > 88.0 * U and MY < 134.0 * U) or (MODO == 5 and MX > AN - 380.0 * U and MX < AN - 14.0 * U and MY > 14.0 * U and MY < 704.0 * U)
+        SOBRE = MX < PW or (MODO == 6 and ue('Circulacion.EstudioSobre', 'bool', self_=SA, X=MX, Y=MY)) or (SEL >= 0 and MODO != 6 and MX < PW + 410.0 * U and MY > 88.0 * U and MY < 134.0 * U) or (MODO == 5 and MX > AN - 380.0 * U and MX < AN - 14.0 * U and MY > 14.0 * U and MY < 704.0 * U)
         if (AB1 or AB2) and BOT == 0:
             DX = 0.0
             DY = 0.0
@@ -213,9 +229,27 @@ def tic(d_DeltaSeconds):
                 BOT = 0
         if TRZ and RU != 0:
             ue('KismetSystemLibrary.PrintString', InString='BODY rueda ' + str(RU), bPrintToScreen=False)
+        if MODO == 6:
+            estudio()
         if RU != 0 and not SOBRE:
             DG = ue('KismetMathLibrary.FClamp', 'float', Value=DG * (0.86 if RU > 0 else 1.163), Min=2.0, Max=700.0)
         camara()
+
+def estudio():
+    n1 = ue('Circulacion.EstudioToca', 'int', self_=SA, Giro=YG)
+    if n1 > 0:
+        OBJ = ue('Circulacion.EstudioCam', 'vec', self_=SA, Cual=0)
+        P3 = ue('Circulacion.EstudioCam', 'vec', self_=SA, Cual=1)
+        DG = P3.x
+        YG = P3.y
+        PG = P3.z
+        if n1 == 2:
+            CE = OBJ
+            DI = DG * 2.4
+            YA = YG - 25.0
+            PI = PG
+            SEL = -1
+        recalcula()
 
 def camara():
     KS = min(1.0, DT * 9.0)
@@ -230,7 +264,7 @@ def camara():
     ADE = ue('KismetMathLibrary.GetForwardVector', 'vec', InRot=ROT)
     DER = ue('KismetMathLibrary.GetRightVector', 'vec', InRot=ROT)
     ARR = ue('KismetMathLibrary.GetUpVector', 'vec', InRot=ROT)
-    ue('Actor.K2_SetActorLocationAndRotation', self_=CAMA, NewLocation=CE - ADE * DI - DER * (DI * 0.268 * PW / AL), NewRotation=ROT, bTeleport=True)
+    ue('Actor.K2_SetActorLocationAndRotation', self_=CAMA, NewLocation=CE - ADE * DI - DER * (DI * 0.268 * (PW - (414.0 * U if MODO == 6 else 0.0)) / AL) - ARR * (DI * (0.045 if MODO == 6 else 0.0)), NewRotation=ROT, bTeleport=True)
 
 def caja(b_x, b_y, b_w, b_h, b_c):
     ue('HUD.DrawRect', RectColor=b_c, ScreenX=b_x, ScreenY=b_y, ScreenW=b_w, ScreenH=b_h)
@@ -285,8 +319,14 @@ def dibuja(h_SizeX, h_SizeY):
     PW = 290.0 * U
     if LISTO:
         SUCIO = False
-        panel()
-        ficha()
+        if MODO == 6:
+            ue('Circulacion.EstudioDibuja', self_=SA, Hud=ue('|Self', 'yo', 'self'), Letra=FUE, Grande=FUT, Esc=U, RatonX=MX, RatonY=MY, Clic=CLIC, Elegida=SEL)
+            if ue('Circulacion.EstudioFuera', 'bool', self_=SA):
+                ue('Circulacion.EstudioSale', self_=SA)
+                reinicia()
+        else:
+            panel()
+            ficha()
         CLIC = False
         if SUCIO:
             recalcula()
@@ -295,6 +335,9 @@ def panel():
     caja(0.0, 0.0, PW, AL, C_FON)
     caja(PW, 0.0, U, AL, C_LIN)
     titulo('Body Design', 18.0 * U, 14.0 * U, 26.0, C_TIN)
+    boton('Estudiar', 176.0 * U, 12.0 * U, 98.0 * U, 1)
+    if PUL:
+        estudia()
     boton('Todo junto', 16.0 * U, 58.0 * U, 98.0 * U, 1 if MODO == 0 else 0)
     if PUL:
         MODO = 0
@@ -343,9 +386,11 @@ def panel():
         VEL = 1.0
         ue('set Circulacion.Rapidez', self_=SA, Rapidez=VEL)
         SUCIO = True
-    if SUCIO:
+    if SUCIO and MODO != 6:
         ue('set Circulacion.Modo', self_=SA, Modo=5 if MODO == 5 else max(0, MODO - 1))
-    if MODO == 2:
+    if MODO == 6:
+        pass
+    elif MODO == 2:
         latido()
     elif MODO == 3:
         sangre()
@@ -384,28 +429,31 @@ def panel():
         vista(180.0)
     boton('Volver a empezar', 16.0 * U, AL - 104.0 * U, 258.0 * U, 0)
     if PUL:
-        for i in range(0, NP):
-            HID[i] = 0
-        for i in range(0, 10):
-            CAP[i] = 1
-        CAP[9] = 0
-        SOLO = -1
-        SEL = -1
-        GHO = 0.35
-        OBJ = vec(0.0, 0.0, 0.0)
-        DG = 390.0
-        MODO = 0
-        ELE = 0
-        HAYE = 0
-        MSG = ''
-        ue('set Circulacion.Modo', self_=SA, Modo=0)
-        ue('Circulacion.Sana', self_=SA)
-        ue('Circulacion.NodoSinusal', self_=SA)
-        ue('Circulacion.PonPulso', self_=SA, Latidos=70.0)
-        vista(-90.0)
-        SUCIO = True
+        reinicia()
     texto('BodyParts3D, © DBCLS, CC BY 4.0', 16.0 * U, AL - 48.0 * U, 12.0, C_SUA)
     texto('y Human Reference Atlas, CC BY 4.0', 16.0 * U, AL - 30.0 * U, 12.0, C_SUA)
+
+def reinicia():
+    for i in range(0, NP):
+        HID[i] = 0
+    for i in range(0, 10):
+        CAP[i] = 1
+    CAP[9] = 0
+    SOLO = -1
+    SEL = -1
+    GHO = 0.35
+    OBJ = vec(0.0, 0.0, 0.0)
+    DG = 390.0
+    MODO = 0
+    ELE = 0
+    HAYE = 0
+    MSG = ''
+    ue('set Circulacion.Modo', self_=SA, Modo=0)
+    ue('Circulacion.Sana', self_=SA)
+    ue('Circulacion.NodoSinusal', self_=SA)
+    ue('Circulacion.PonPulso', self_=SA, Latidos=70.0)
+    vista(-90.0)
+    SUCIO = True
 
 def transp(l_y):
     texto('Lo transparente', 18.0 * U, l_y * U, 15.0, C_SUA)

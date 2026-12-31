@@ -1,5 +1,5 @@
 # Prepara la cavidad del ventrículo y un latido medido del modelo para cav.cpp
-import sys, json, struct, csv; sys.path.insert(0, '@USER_HOME@/AppData/Local'); import numpy as np
+import sys, json, struct, csv; sys.path.insert(0, '%USERPROFILE%/AppData/Local/Temp/claude/s/142530605703/scratchpad/pl'); import numpy as np
 b = open('@BODY_DESIGN_ROOT@/Unreal/Content/Datos/vivo.bin', 'rb').read(); m = struct.unpack('<I', b[:4])[0]; S = json.loads(b[4:4 + m]); B = b[4 + m:]
 ar = lambda k, t='<i4': np.frombuffer(B, t, S['ar'][k][1], S['ar'][k][0]); N = S['cn']; ci = ar('ci'); print('ci', len(ci), ci.min(), ci.max(), ci[:12], 'ca', ar('ca')[:9], 'cm', ar('cm')[:9])
 rl = ar('rle'); VX = np.repeat(rl[0::2], rl[1::2]).reshape(S['hn']); print('vx', np.unique(VX, return_counts=True)); q = ci.reshape(-1, 3); print(q.min(0), q.max(0))

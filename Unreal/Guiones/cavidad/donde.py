@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0, '@USER_HOME@/AppData/Local'); import numpy as np
+import sys; sys.path.insert(0, '%USERPROFILE%/AppData/Local/Temp/claude/s/142530605703/scratchpad/pl'); import numpy as np
 C = np.load('cav.npy') * 100; cv = np.array([4.28, 43.51, 2.03]); ea = np.array([.62, -.6, .5]); ea /= np.linalg.norm(ea); s = (C - cv) @ ea; lo, hi = s.min(), s.max()
 for n in ('sano', 'infarto'):
     b = open(n + '.bin', 'rb').read(); fa, nv = np.frombuffer(b, '<i4', 2); v = np.frombuffer(b, '<f4', fa * nv * 3, 8).reshape(fa, nv, 3); o = 8 + fa * nv * 12; k = np.frombuffer(b, '<i4', 1, o)[0]; q = np.frombuffer(b, '<f4', k * 3, o + 4).reshape(-1, 3)

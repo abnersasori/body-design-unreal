@@ -86,9 +86,9 @@ def textura(n, x, y):
     EL.save_loaded_asset(t); return t
 rn, ri, ro = textura('RT_nodos', 128, 44), textura('RT_impulso', 3840, 59), textura('RT_organo', NP, 1)
 mpc = unreal.load_asset('/Game/Visor/MPC_vivo') if EL.does_asset_exist('/Game/Visor/MPC_vivo') else AT.create_asset('MPC_vivo', '/Game/Visor', unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
-if len(mpc.get_editor_property('vector_parameters')) != 10:
+if len(mpc.get_editor_property('vector_parameters')) != 13:
     l = list(mpc.get_editor_property('vector_parameters')); ya = [str(q.get_editor_property('parameter_name')) for q in l]   # se añaden al final: cambiar los que ya hay obligaría a rehacer todo
-    for k in [k for k in ('PoseA', 'PoseB', 'PoseC', 'FuerA', 'FuerB', 'FuerC', 'FuerD', 'AntesA', 'AntesB', 'AntesC') if k not in ya]: q = unreal.CollectionVectorParameter(); q.set_editor_property('parameter_name', k); q.set_editor_property('default_value', unreal.LinearColor(0, 0, 0, 0)); l.append(q)
+    for k in [k for k in ('PoseA', 'PoseB', 'PoseC', 'FuerA', 'FuerB', 'FuerC', 'FuerD', 'AntesA', 'AntesB', 'AntesC', 'Corte', 'Valv', 'Celu') if k not in ya]: q = unreal.CollectionVectorParameter(); q.set_editor_property('parameter_name', k); q.set_editor_property('default_value', unreal.LinearColor(0, 0, 0, 0)); l.append(q)
     mpc.set_editor_property('vector_parameters', l); EL.save_loaded_asset(mpc)
 if len(mpc.get_editor_property('scalar_parameters')) != 12:
     l = []
@@ -165,6 +165,8 @@ de = lambda f, l: [(k, f[k]) for k in l.split()]
 mv = lambda f, l: de(dict(f, WP=f['WV'], N=f['NV'], PA=f['PAv'], PB=f['PBv'], PC=f['PCv']), l + ' PA PB PC')   # para mover vértices: el sitio y la normal sin tocar
 def fija(m, n): 
     m.set_editor_property('used_with_nanite', n); ML.recompile_material(m); EL.save_loaded_asset(m)
+def corte(m, y): c = ML.create_material_expression(m, unreal.MaterialExpressionCollectionParameter, -1000, y); c.set_editor_property('collection', mpc); c.set_editor_property('parameter_name', 'Corte'); return c
+HAYC = 'bool ce=SG<0.&&dot(CT0.xyz,CT0.xyz)>.5;'
 EST = 'float4 e4=ST.Load(int3((int)round(U.x),0,0));'
 def solido(s, mask):
     esc, fib, rug, esp, sub, op, rel = T[s]
@@ -195,15 +197,21 @@ def solido(s, mask):
     if s == 'viscera': var += CORAZ + ISQ + FIBRA + 'if(N2.y>.5){C=lerp(C,float3(.36,.045,.03),.55)*(.42+.95*fi);C=lerp(C,float3(.608,.286,.237),smoothstep(.66,.86,k.f(u0*1.3+7.))*.2*(1.-iw));}if(N2.y>1.5)C=lerp(C,float3(.05,.016,.075)*(.5+1.*fi),iw*.95);'
     if s in ('viscera', 'nervio', 'reconstruido'): var += 'float4 og=OR.Load(int3((int)round(U.x),0,0));C=lerp(C,og.rgb,og.a*.7);'
     ruga = rug * (1.25 if s in ('viscera', 'vena', 'arteria', 'reconstruido') else 1.35 if s == 'musculo' else 1.2)   # el tejido vivo está mojado: más liso que en seco
-    col = custom(m, tejido(s) + 'float3 C=CT*(.88+.24*dot(pow(VC.rgb,2.2),float3(.34,.34,.34)));float fn=k.f(q*%g);%sRG=clamp(%g*(.6+.8*fn),.08,1.);return saturate(C);' % (esc, var + ('C=lerp(float3(.045,.012,.03),C,smoothstep(12.,42.,PR));' if 'PR' in f else ''), ruga), F3, 0, W + [('VC', f['VC'])] + ([] if fino or s in ('viscera', 'nervio', 'reconstruido') else [('U', f['U'])]) + (de(f, 'U OR') if s in ('viscera', 'nervio', 'reconstruido') else []) + (de(f, 'N2 TI DV DVI GR') if s == 'viscera' else []) + (de(f, 'PR') if 'PR' in f else []), R, ('RG',)); P(col, '', MP.MP_BASE_COLOR); P(col, 'RG', MP.MP_ROUGHNESS)
-    P(custom(m, 'float3 u=q*%g;float e=.12,b=k.n(u);float3 g=float3(k.n(u+float3(e,0,0))-b,k.n(u+float3(0,e,0))-b,k.n(u+float3(0,0,e))-b)/e;float far=saturate(1.-length(fwidth(u))*1.6);return normalize(N-g*%g*far);' % (esc * 1.5, rel * .4), F3, 500, W + [('N', f['N'])], R), '', MP.MP_NORMAL)
+    col = custom(m, tejido(s) + 'float3 C=CT*(.88+.24*dot(pow(VC.rgb,2.2),float3(.34,.34,.34)));float fn=k.f(q*%g);%sRG=clamp(%g*(.6+.8*fn),.08,1.);return saturate(C);' % (esc, var + ('C=lerp(float3(.045,.012,.03),C,smoothstep(12.,42.,PR));' if 'PR' in f else ''), ruga), F3, 0, W + [('VC', f['VC'])] + ([] if fino or s in ('viscera', 'nervio', 'reconstruido') else [('U', f['U'])]) + (de(f, 'U OR') if s in ('viscera', 'nervio', 'reconstruido') else []) + (de(f, 'N2 TI DV DVI GR') if s == 'viscera' else []) + (de(f, 'PR') if 'PR' in f else []), R, ('RG',)); P(col, 'RG', MP.MP_ROUGHNESS)
+    abre = mask and s in VIVO
+    if abre:
+        ct = corte(m, 3000); sg = ML.create_material_expression(m, unreal.MaterialExpressionTwoSidedSign, -1000, 3100); AB = [('CT0', ct), ('SG', sg)]
+        cc = custom(m, HAYC + 'return ce?lerp(C,float3(.40,.06,.045),.55)*1.15:C;', F3, 100, AB + [('C', col)]); P(cc, '', MP.MP_BASE_COLOR)
+    else: P(col, '', MP.MP_BASE_COLOR)
+    P(custom(m, 'float3 u=q*%g;float e=.12,b=k.n(u);float3 g=float3(k.n(u+float3(e,0,0))-b,k.n(u+float3(0,e,0))-b,k.n(u+float3(0,0,e))-b)/e;float far=saturate(1.-length(fwidth(u))*1.6);%sreturn normalize(N-g*%g*far);' % (esc * 1.5, (HAYC + 'if(ce)N=CT0.xyz;') if abre else '', rel * .4), F3, 500, W + [('N', f['N'])] + (AB if abre else []), R), '', MP.MP_NORMAL)
     P(custom(m, EST + 'float f=pow(1.-saturate(abs(dot(N,CV))),2.);return e4.b*float3(1.,.62,.16)*(1.1+6.*f);', F3, 700, Q + [('N', f['N']), ('CV', f['CV'])]), '', MP.MP_EMISSIVE_COLOR)
     if s in VIVO:
         P(custom(m, MUEVE + pierna(s) + pose(s) + 'return d;', F3, 1400, mv(f, 'WP U N N2 TN DV EX TI DVI GR TO CO')), '', MP.MP_WORLD_POSITION_OFFSET)
         if s == 'viscera': o = custom(m, ONDA, F3, 1600, de(f, 'WP N2 TI DV TL PE ON DVI GR')); P(custom(m, EST + 'float f=pow(1.-saturate(abs(dot(N,CV))),2.);return OL+e4.b*float3(1.,.62,.16)*(1.1+6.*f);', F3, 700, Q + de(f, 'N CV') + [('OL', o)]), '', MP.MP_EMISSIVE_COLOR)
     else: P(custom(m, 'float3 d=0;' + pierna(s) + pose(s) + 'return d;', F3, 1400, mv(f, 'WP U TO CO')), '', MP.MP_WORLD_POSITION_OFFSET)
     if s == 'musculo': P(custom(m, EST + 'float f=pow(1.-saturate(abs(dot(N,CV))),2.);int id=(int)round(U.x);float q=(id==34||id==35||id==40||id==41)?AG:(id==114||id==115)?AS:(id==116||id==117)?AT:0.;if(PA.w>.5){bool iz=WV.x>0.;float4 a=iz?F1:F3,b=iz?F2:F4;q=(id==80||id==81)?a.x:(id==88||id==89||id==102||id==103)?a.y:(id==106||id==107)?a.z:(id==36||id==37||(id>=110&&id<=113)||id==126||id==127)?a.w:(id>=120&&id<=125)?b.x:(id==34||id==35||id==40||id==41)?b.y:(id==114||id==115)?b.z:(id==116||id==117)?b.w:0.;return pow(max(q,0.),1.2)*float3(14.,4.6,.1)+e4.b*float3(1.,.62,.16)*(1.1+6.*f);}return q*float3(.55,.13,.02)*.6+e4.b*float3(1.,.62,.16)*(1.1+6.*f);', F3, 700, Q + de(f, 'N CV AG AS AT PA WV') + fuerzas(m)), '', MP.MP_EMISSIVE_COLOR)
-    if mask: P(custom(m, EST + 'return e4.r;', F1, 1200, Q), '', MP.MP_OPACITY_MASK)
+    if abre: P(custom(m, EST + 'return e4.r>.8&&dot(CT0.xyz,CT0.xyz)>.5&&dot(CT0.xyz,WP)>CT0.w?0.:e4.r;', F1, 1200, Q + [('CT0', ct), ('WP', f['WP'])]), '', MP.MP_OPACITY_MASK)
+    elif mask: P(custom(m, EST + 'return e4.r;', F1, 1200, Q), '', MP.MP_OPACITY_MASK)
     c = ML.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -300, 800); c.set_editor_property('constant', unreal.LinearColor(*sub, 1)); P(custom(m, CORAZ + ISQ + 'float4 og=OR.Load(int3((int)round(U.x),0,0));return lerp(S*(N2.y>.5?.55:1.),float3(.02,.006,.04),iw*step(1.5,N2.y))*(1.-.85*og.a);', F3, 800, [('S', c), ('WP', f['WP'])] + de(f, 'U OR N2 TI DV DVI GR')) if s == 'viscera' else custom(m, 'return S*smoothstep(12.,42.,PR);', F3, 800, [('S', c)] + de(f, 'PR')) if 'PR' in f else c, '', MP.MP_SUBSURFACE_COLOR)
     for val, prop, y in ((esp * .4, MP.MP_SPECULAR, 950), ((1 - op) * (.45 if hondo else 1.), MP.MP_OPACITY, 1050)): k = ML.create_material_expression(m, unreal.MaterialExpressionConstant, -300, y); k.set_editor_property('r', val); P(k, '', prop)
     fija(m, True)
@@ -247,5 +255,6 @@ for n, suelo in (('M_patio', 0), ('M_suelo', 1)):
     ML.connect_material_property(custom(m, 'float3 d=normalize(WP-float3(0,0,74.));float3 C=TextureCubeSampleLevel(T,TSampler,d,0).rgb;' + ('float R=length(WP.xy);float2 q=WP.xy/75.,e=abs(frac(q)-.5);float jl=smoothstep(.485,.495,max(e.x,e.y))*saturate(1.6-R/900.);float id=frac(sin(dot(floor(q),float2(12.99,78.23)))*43758.5),gr=frac(sin(dot(floor(WP.xy*2.2),float2(12.99,78.23)))*43758.5);float3 S=float3(.26,.245,.225)*(.85+.25*id+.16*gr*saturate(1.3-R/500.))*(1.-.6*jl);C=lerp(S,C,smoothstep(3500.,5400.,R));float s=exp(-dot(WP.xy*float2(1.,1.25),WP.xy*float2(1.,1.25))/900.);C*=1.-.72*s;' if suelo else '') + 'return C*2.6;', F3, 0, [('T', t), ('WP', wp)]), '', MP.MP_EMISSIVE_COLOR)
     if suelo: c = ML.create_material_expression(m, unreal.MaterialExpressionConstant, -300, 400); c.set_editor_property('r', 3000.); ML.connect_material_property(c, '', MP.MP_PIXEL_DEPTH_OFFSET)
     fija(m, False)
+exec(open(D + 'estudio_mat.py', encoding='utf8').read())
 exec(open(D + 'cuerpo_mat.py', encoding='utf8').read())
 json.dump(MA, open(D + 'mallas.json', 'w')); print('listo')
