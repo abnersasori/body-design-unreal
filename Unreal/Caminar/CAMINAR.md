@@ -179,7 +179,7 @@ Ya está en la app: modo Cuerpo, panel Caminar.
 
 La red, `Camina.h`, vive en `Source/BodyDesign`, para que la app y estas pruebas usen la misma. En esta carpeta: `aguanta.cpp` (cuánto camina sin parar), `gasto.cpp` (la energía de cada músculo), `pesos.py` (pasa los pesos a la app), `entrena.cpp`, `mide.cpp` (las tablas), `ciclo.cpp` (el calendario), `vuelca.cpp` y `nmf.py` (contar órdenes), y `pesos/`.
 
-Usa `Esqueleto.h` y `Musculo.h` de `Source/BodyDesign`. Se compila con `g++ -O3 -march=native -std=c++17 -static -I. -I../Source/BodyDesign`; a `ciclo.cpp` se le añade `-include array`.
+Usa `Esqueleto.h` y `Musculo.h` de `Source/BodyDesign`. Se compila igual en Windows (MinGW) y en Linux, desde esta carpeta: `g++ -O3 -march=native -std=c++17 -static -I../Source/BodyDesign entrena.cpp -o entrena`, cambiando el nombre del programa. No copies `Camina.h` aquí: el compilador usaría esa copia en lugar de la de la app.
 
 | Archivo de `pesos/` | Qué es |
 |---|---|

@@ -1,5 +1,9 @@
 #include "Camina.h"
+#ifdef _WIN32
 #include <windows.h>
+#else
+#include <sys/resource.h>
+#endif
 #include <thread>
 #include <atomic>
 #include <random>
@@ -10,7 +14,15 @@
 #include <cstdlib>
 using namespace Camina; typedef std::vector<double> V;
 static void Eig(std::vector<V>A,std::vector<V>&B,V&d){const int n=(int)A.size();B.assign(n,V(n,0));for(int i=0;i<n;i++)B[i][i]=1;for(int it=0;it<30;it++){double o=0;for(int i=0;i<n;i++)for(int j=0;j<i;j++)o+=A[i][j]*A[i][j];if(o<1e-18)break;for(int p=0;p<n;p++)for(int q=p+1;q<n;q++){if(std::abs(A[p][q])<1e-15)continue;const double th=(A[q][q]-A[p][p])/(2*A[p][q]),t=(th>=0?1:-1)/(std::abs(th)+std::sqrt(th*th+1)),c=1/std::sqrt(t*t+1),s=t*c;for(int k=0;k<n;k++){const double a=A[k][p],b=A[k][q];A[k][p]=c*a-s*b;A[k][q]=s*a+c*b;}for(int k=0;k<n;k++){const double a=A[p][k],b=A[q][k];A[p][k]=c*a-s*b;A[q][k]=s*a+c*b;}for(int k=0;k<n;k++){const double a=B[k][p],b=B[k][q];B[k][p]=c*a-s*b;B[k][q]=s*a+c*b;}}}d.resize(n);for(int i=0;i<n;i++)d[i]=std::sqrt(std::max(1e-14,A[i][i]));}
-int main(int c,char**a){ SetPriorityClass(GetCurrentProcess(),IDLE_PRIORITY_CLASS); const int sem=atoi(a[1]),hilos=atoi(a[2]); const double seg=atof(a[3]),T=atof(a[4]); double sg=atof(a[5]); const char* sal=a[6];
+// Prioridad mínima: puede correr horas sin estorbar a lo demás.
+static void PrioridadBaja(){
+#ifdef _WIN32
+	SetPriorityClass(GetCurrentProcess(),IDLE_PRIORITY_CLASS);
+#else
+	setpriority(PRIO_PROCESS,0,19);
+#endif
+}
+int main(int c,char**a){ PrioridadBaja(); const int sem=atoi(a[1]),hilos=atoi(a[2]); const double seg=atof(a[3]),T=atof(a[4]); double sg=atof(a[5]); const char* sal=a[6];
  if(c>8)Temblores=atoi(a[8]); if(c>11){Dano.lado=0;Dano.llega=atof(a[9]);Dano.exc=atof(a[10]);Dobles=atoi(a[11]);if(c>12)Dano.mez=atof(a[12]);} if(c>13)Cansadas=atof(a[13]); const int n=Dobles?2*NP:NP,la=32,mu=16; std::mt19937 g(sem); std::normal_distribution<double> N; V m(n,1.); if(c>7){FILE*f=fopen(a[7],"r");if(f){int q=0;for(;q<n;q++)if(fscanf(f,"%lf",&m[q])!=1)break;for(;q>=NP&&q<n;q++)m[q]=m[q-NP];fclose(f);}}
  V w(mu);double sw=0,s2=0;for(int i=0;i<mu;i++)sw+=w[i]=std::log(mu+.5)-std::log(i+1.);for(double&x:w){x/=sw;s2+=x*x;}const double me=1/s2,cc=(4+me/n)/(n+4+2*me/n),cs=(me+2)/(n+me+5),c1=2/((n+1.3)*(n+1.3)+me),cm=std::min(1-c1,2*(me-2+1/me)/((n+2.)*(n+2)+me)),dm=1+2*std::max(0.,std::sqrt((me-1)/(n+1))-1)+cs,ch=std::sqrt((double)n)*(1-1./(4*n)+1./(21.*n*n));
  std::vector<V>C(n,V(n,0)),B;for(int i=0;i<n;i++)C[i][i]=1;V d(n,1),pc(n,0),ps(n,0);Eig(C,B,d);double mejor=1e9;V mx=m;auto t0=std::chrono::steady_clock::now();auto Seg=[&]{return std::chrono::duration<double>(std::chrono::steady_clock::now()-t0).count();};
